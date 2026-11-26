@@ -1,0 +1,709 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-13T00:00:00Z",
+  "title": "Design System: Memory Observatory",
+  "extensions": {
+    "colorMeta": {
+      "enamel-950": {
+        "role": "neutral",
+        "displayName": "Deep Enamel",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "enamel-900": {
+        "role": "neutral",
+        "displayName": "Midnight Enamel",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "enamel-850": {
+        "role": "neutral",
+        "displayName": "Well Enamel",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "enamel-800": {
+        "role": "neutral",
+        "displayName": "Panel Enamel",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "enamel-750": {
+        "role": "neutral",
+        "displayName": "Hover Enamel",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "enamel-700": {
+        "role": "neutral",
+        "displayName": "Hover Enamel (strong)",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "enamel-600": {
+        "role": "neutral",
+        "displayName": "Seam",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "enamel-500": {
+        "role": "neutral",
+        "displayName": "Hover Seam",
+        "tonalRamp": [
+          "#070D22",
+          "#0B1230",
+          "#0E1736",
+          "#121D42",
+          "#16234D",
+          "#1B2A58",
+          "#26386A",
+          "#33477E"
+        ]
+      },
+      "porcelain": {
+        "role": "neutral",
+        "displayName": "Porcelain",
+        "canonical": "#F2EFE6",
+        "oklch": "oklch(95.2% 0.012 91.5)",
+        "tonalRamp": [
+          "#121211",
+          "#292927",
+          "#434240",
+          "#5F5D5A",
+          "#82807B",
+          "#A7A49E",
+          "#CDCAC3",
+          "#F1EEE5"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#B9C1D9",
+        "oklch": "oklch(81.2% 0.035 271.0)",
+        "tonalRamp": [
+          "#101116",
+          "#262930",
+          "#3F424C",
+          "#595D6B",
+          "#7A8091",
+          "#9DA4B9",
+          "#C2CAE2",
+          "#E7EEFF"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#8C98BA",
+        "oklch": "oklch(68.2% 0.052 269.8)",
+        "tonalRamp": [
+          "#0D111C",
+          "#232837",
+          "#3B4255",
+          "#545D75",
+          "#757F9D",
+          "#97A4C6",
+          "#BFCAE8",
+          "#E5EEFF"
+        ]
+      },
+      "ingestion-scarlet": {
+        "role": "primary",
+        "displayName": "Ingestion Scarlet",
+        "canonical": "#E0463C",
+        "oklch": "oklch(61.3% 0.192 27.9)",
+        "tonalRamp": [
+          "#320000",
+          "#560000",
+          "#7D100E",
+          "#A62822",
+          "#DB4138",
+          "#FD7466",
+          "#FFA495",
+          "#FFCFC1"
+        ]
+      },
+      "retrieval-cobalt": {
+        "role": "primary",
+        "displayName": "Retrieval Cobalt",
+        "canonical": "#3B7FF0",
+        "oklch": "oklch(61.3% 0.184 260.0)",
+        "tonalRamp": [
+          "#000A3B",
+          "#002361",
+          "#0E3D89",
+          "#2159B4",
+          "#377BEC",
+          "#66A3FF",
+          "#95CBFF",
+          "#C1F0FF"
+        ]
+      },
+      "retrieval-cobalt-deep": {
+        "role": "primary",
+        "displayName": "Retrieval Cobalt, hover",
+        "canonical": "#2F6FDF",
+        "oklch": "oklch(56.4% 0.183 260.7)",
+        "tonalRamp": [
+          "#00083F",
+          "#002165",
+          "#0A3C8E",
+          "#1E57B9",
+          "#3A7AEC",
+          "#6CA3FF",
+          "#9ACBFF",
+          "#C6F0FF"
+        ]
+      },
+      "lifecycle-amber": {
+        "role": "primary",
+        "displayName": "Lifecycle Amber",
+        "canonical": "#C98500",
+        "oklch": "oklch(67.0% 0.143 73.2)",
+        "tonalRamp": [
+          "#220A00",
+          "#402000",
+          "#613800",
+          "#835100",
+          "#AF7100",
+          "#D79633",
+          "#F8BF71",
+          "#FFE5A4"
+        ]
+      },
+      "sharing-green": {
+        "role": "primary",
+        "displayName": "Sharing Green",
+        "canonical": "#199E70",
+        "oklch": "oklch(62.1% 0.128 163.1)",
+        "tonalRamp": [
+          "#001A09",
+          "#00341D",
+          "#005134",
+          "#00704C",
+          "#06976A",
+          "#57BB90",
+          "#8DDFB9",
+          "#BCFFDF"
+        ]
+      },
+      "signal-blue": {
+        "role": "tertiary",
+        "displayName": "Signal Blue",
+        "canonical": "#8DB3FA",
+        "oklch": "oklch(76.7% 0.111 262.4)",
+        "tonalRamp": [
+          "#081123",
+          "#1B2842",
+          "#304264",
+          "#465D89",
+          "#6380B6",
+          "#7FA4EA",
+          "#A7CBFF",
+          "#CFEFFF"
+        ]
+      },
+      "cat-violet": {
+        "role": "secondary",
+        "displayName": "Ledger Violet",
+        "canonical": "#9085E9",
+        "oklch": "oklch(67.0% 0.145 286.8)",
+        "tonalRamp": [
+          "#110A2D",
+          "#27204F",
+          "#403874",
+          "#5A519A",
+          "#7C72CB",
+          "#9F96F6",
+          "#C5BFFF",
+          "#E9E5FF"
+        ]
+      },
+      "cat-orange": {
+        "role": "secondary",
+        "displayName": "Kiln Orange (Importance)",
+        "canonical": "#C9702A",
+        "oklch": "oklch(63.4% 0.138 54.4)",
+        "tonalRamp": [
+          "#270500",
+          "#471900",
+          "#693000",
+          "#8E480A",
+          "#BE661C",
+          "#E18E53",
+          "#FFB887",
+          "#FFDFB5"
+        ]
+      },
+      "cat-teal": {
+        "role": "secondary",
+        "displayName": "Signal Teal",
+        "canonical": "#2A9FB0",
+        "oklch": "oklch(64.8% 0.102 209.5)",
+        "tonalRamp": [
+          "#00171D",
+          "#003039",
+          "#004C57",
+          "#006A77",
+          "#0D90A1",
+          "#53B5C4",
+          "#8AD9E7",
+          "#B9FCFF"
+        ]
+      },
+      "cat-magenta": {
+        "role": "secondary",
+        "displayName": "Gauge Magenta (Confidence)",
+        "canonical": "#D55181",
+        "oklch": "oklch(62.2% 0.171 0.8)",
+        "tonalRamp": [
+          "#2C000F",
+          "#4F0526",
+          "#731B3F",
+          "#9A3159",
+          "#CD4A7A",
+          "#F0789F",
+          "#FFA6C6",
+          "#FFD0EA"
+        ]
+      },
+      "cat-olive": {
+        "role": "secondary",
+        "displayName": "Moss Olive",
+        "canonical": "#7A9530",
+        "oklch": "oklch(62.9% 0.130 123.1)",
+        "tonalRamp": [
+          "#0C1500",
+          "#222F00",
+          "#394A00",
+          "#526712",
+          "#728C25",
+          "#97B15A",
+          "#BED68C",
+          "#E3F9BA"
+        ]
+      },
+      "cat-plum": {
+        "role": "secondary",
+        "displayName": "Dusk Plum",
+        "canonical": "#A070C8",
+        "oklch": "oklch(62.9% 0.137 308.1)",
+        "tonalRamp": [
+          "#1A0628",
+          "#341B48",
+          "#51316A",
+          "#704A8F",
+          "#9767BE",
+          "#BA8FE0",
+          "#DEB8FF",
+          "#FFDFFF"
+        ]
+      },
+      "status-ok": {
+        "role": "tertiary",
+        "displayName": "Status OK",
+        "canonical": "#3CCB86",
+        "oklch": "oklch(75.0% 0.157 157.6)",
+        "tonalRamp": [
+          "#001907",
+          "#003319",
+          "#00512E",
+          "#097044",
+          "#219761",
+          "#2DC17D",
+          "#70E6A6",
+          "#A5FFCE"
+        ]
+      },
+      "status-warn": {
+        "role": "tertiary",
+        "displayName": "Status Warn / Demo Amber border",
+        "canonical": "#F0B43C",
+        "oklch": "oklch(80.6% 0.147 80.6)",
+        "tonalRamp": [
+          "#1C0F00",
+          "#382500",
+          "#583D01",
+          "#79570D",
+          "#A3781E",
+          "#CF9A2F",
+          "#FCBF4A",
+          "#FFE68A"
+        ]
+      },
+      "status-crit": {
+        "role": "tertiary",
+        "displayName": "Status Crit",
+        "canonical": "#F2645B",
+        "oklch": "oklch(68.1% 0.177 26.4)",
+        "tonalRamp": [
+          "#2C0000",
+          "#4F0B0B",
+          "#75201D",
+          "#9D3631",
+          "#CF514A",
+          "#FF7167",
+          "#FFA397",
+          "#FFCEC2"
+        ]
+      },
+      "demo-amber-text": {
+        "role": "tertiary",
+        "displayName": "Demo Amber",
+        "canonical": "#F5CD72",
+        "oklch": "oklch(86.4% 0.119 86.1)",
+        "tonalRamp": [
+          "#171103",
+          "#32270E",
+          "#4F401D",
+          "#6F5B2D",
+          "#977D41",
+          "#C0A057",
+          "#EDC56A",
+          "#FFEA99"
+        ]
+      },
+      "error-text": {
+        "role": "tertiary",
+        "displayName": "Error Text",
+        "canonical": "#FF8A80",
+        "oklch": "oklch(75.9% 0.144 26.1)",
+        "tonalRamp": [
+          "#240605",
+          "#451916",
+          "#682E2A",
+          "#8D453F",
+          "#BD625A",
+          "#F17E74",
+          "#FFA89D",
+          "#FFD1C7"
+        ]
+      },
+      "deleted-slate": {
+        "role": "neutral",
+        "displayName": "Deleted Slate",
+        "canonical": "#5A678F",
+        "oklch": "oklch(51.9% 0.065 270.2)",
+        "tonalRamp": [
+          "#0B1024",
+          "#202741",
+          "#374160",
+          "#4F5C83",
+          "#727FA5",
+          "#98A4C5",
+          "#C0CAE7",
+          "#E5EEFF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles only."
+      },
+      "readout": {
+        "displayName": "Readout",
+        "purpose": "KPI figures in the seam-divided key-figures strip."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dialog and drawer titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; descriptions cap at 72ch."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Table cells, inputs, buttons, panel prose."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Station meta, timestamps, scores, pagination; always tabular."
+      },
+      "station-name": {
+        "displayName": "Station name",
+        "purpose": "Uppercase station labels on route lines and the service map."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers, key-value terms, in-panel section labels, KPI captions."
+      },
+      "route-chip": {
+        "displayName": "Route chip",
+        "purpose": "Line chips and the Demo Data badge."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop",
+        "value": "0 12px 32px -8px rgba(3,6,20,.65), 0 2px 6px rgba(3,6,20,.4)",
+        "purpose": "Dialogs, drawers, popovers, command palette, chart tooltips and toasts. Never on panels at rest."
+      },
+      {
+        "name": "station-halo",
+        "value": "0 0 0 3px #0B1230, 0 0 0 5px <line ink>",
+        "purpose": "Selected station: a ground-coloured halo cuts the track, then an outer ring in the line's ink."
+      },
+      {
+        "name": "train-glow",
+        "value": "0 0 0 2px #0B1230, 0 0 14px <line ink>",
+        "purpose": "The train dot that runs the Retrieval line during a search."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Entrances: fade-in (220ms, 4px rise) for popovers and dialogs; slide-in (280ms, 24px) for drawers."
+      },
+      {
+        "name": "train",
+        "value": "500ms ease-out",
+        "purpose": "Travelled-track width and train position on a route line."
+      },
+      {
+        "name": "line-highlight",
+        "value": "300ms",
+        "purpose": "Dimming non-selected lines (18%), stations (30%) and terminals (25%) on the service map."
+      },
+      {
+        "name": "skeleton-pulse",
+        "value": "1.4s ease-in-out infinite",
+        "purpose": "Loading skeletons pulse between full and 35% opacity."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition durations collapse under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "Route lines switch from vertical to horizontal; the service map shows its full SVG."
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Persistent sidebar (236px, 64px collapsed); below it the sidebar is an overlay drawer."
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "purpose": "The key-figures strip becomes a single row of six."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action on a view, in the action ink (cobalt).",
+      "html": "<button class=\"ds-btn-primary\">Run search</button>",
+      "css": ".ds-btn-primary{font-family:Overpass,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;background:#3B7FF0;color:#fff;border:1px solid rgba(90,147,243,.4);font-size:13px;line-height:19px;font-weight:600;cursor:pointer;transition:background-color .15s}.ds-btn-primary:hover{background:#2F6FDF}.ds-btn-primary:focus-visible{outline:2px solid #8DB3FA;outline-offset:2px}.ds-btn-primary:disabled{opacity:.5}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button for most actions.",
+      "html": "<button class=\"ds-btn-secondary\">Export</button>",
+      "css": ".ds-btn-secondary{font-family:Overpass,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;background:#16234D;color:#F2EFE6;border:1px solid #33477E;font-size:13px;line-height:19px;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s}.ds-btn-secondary:hover{background:#1B2A58;border-color:#4A5E96}.ds-btn-secondary:focus-visible{outline:2px solid #8DB3FA;outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis actions such as pagination and toolbar controls.",
+      "html": "<button class=\"ds-btn-ghost\">Next</button>",
+      "css": ".ds-btn-ghost{font-family:Overpass,system-ui,sans-serif;display:inline-flex;align-items:center;height:32px;padding:0 10px;border-radius:6px;background:transparent;color:#B9C1D9;border:1px solid transparent;font-size:12px;font-weight:600;cursor:pointer;transition:background-color .15s,color .15s}.ds-btn-ghost:hover{background:#16234D;color:#F2EFE6}.ds-btn-ghost:focus-visible{outline:2px solid #8DB3FA;outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Enamel-well field; the border turns cobalt on focus.",
+      "html": "<input class=\"ds-input\" placeholder=\"Ask the memory store…\" />",
+      "css": ".ds-input{font-family:Overpass,system-ui,sans-serif;height:36px;width:280px;padding:0 12px;border-radius:6px;border:1px solid #26386A;background:#0E1736;color:#F2EFE6;font-size:13px;caret-color:#8DB3FA;transition:border-color .15s}.ds-input::placeholder{color:#8C98BA}.ds-input:hover{border-color:#33477E}.ds-input:focus{outline:none;border-color:#3B7FF0}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Raised enamel panel with a seam-divided header; flat at rest.",
+      "html": "<section class=\"ds-panel\"><header class=\"ds-panel-h\"><h2>Retrievals per day</h2><p>Last 14 days</p></header><div class=\"ds-panel-b\">Panel body</div></section>",
+      "css": ".ds-panel{font-family:Overpass,system-ui,sans-serif;width:320px;background:#121D42;border:1px solid #26386A;border-radius:8px;color:#F2EFE6}.ds-panel-h{padding:12px 16px;border-bottom:1px solid #26386A}.ds-panel-h h2{margin:0;font-size:13px;line-height:19px;font-weight:700}.ds-panel-h p{margin:2px 0 0;font-size:12px;color:#8C98BA}.ds-panel-b{padding:16px;font-size:14px;line-height:21px;color:#B9C1D9}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Cobalt spine with a station dot for the active item; no side stripe.",
+      "html": "<nav class=\"ds-nav\"><ul><li><a class=\"ds-nav-item is-active\" href=\"#\"><span class=\"ds-nav-dot\"></span>Overview</a></li><li><a class=\"ds-nav-item\" href=\"#\"><span class=\"ds-nav-dot\"></span>Memory Explorer</a></li><li><a class=\"ds-nav-item\" href=\"#\"><span class=\"ds-nav-dot\"></span>Semantic Search</a></li></ul></nav>",
+      "css": ".ds-nav{font-family:Overpass,system-ui,sans-serif;width:220px;background:#070D22;padding:12px 8px}.ds-nav ul{position:relative;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}.ds-nav ul::before{content:'';position:absolute;left:9px;top:16px;bottom:16px;width:2px;border-radius:9999px;background:rgba(59,127,240,.35)}.ds-nav-item{position:relative;display:flex;align-items:center;height:36px;padding:0 12px 0 28px;border-radius:6px;font-size:14px;font-weight:600;color:#B9C1D9;text-decoration:none;transition:background-color .15s,color .15s}.ds-nav-item:hover{background:#16234D;color:#F2EFE6}.ds-nav-item:focus-visible{outline:2px solid #8DB3FA;outline-offset:2px}.ds-nav-dot{position:absolute;left:4px;top:50%;width:12px;height:12px;transform:translateY(-50%);box-sizing:border-box;border-radius:9999px;border:3px solid transparent}.ds-nav-item:hover .ds-nav-dot{border-color:#33477E;background:#0E1736}.ds-nav-item.is-active{background:#1B2A58;color:#F2EFE6}.ds-nav-item.is-active .ds-nav-dot{border-color:#3B7FF0;background:#F2EFE6}"
+    },
+    {
+      "name": "Route Chips",
+      "kind": "chip",
+      "refersTo": "route-chip-retrieval",
+      "description": "Line badges in the four fixed inks, as on a station sign.",
+      "html": "<div class=\"ds-chips\"><span class=\"ds-route\" style=\"background:#E0463C;color:#fff\">Ingestion line</span><span class=\"ds-route\" style=\"background:#3B7FF0;color:#fff\">Retrieval line</span><span class=\"ds-route\" style=\"background:#C98500;color:#0B1230\">Lifecycle line</span><span class=\"ds-route\" style=\"background:#199E70;color:#fff\">Sharing line</span></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:8px}.ds-route{font-family:Overpass,system-ui,sans-serif;display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}"
+    },
+    {
+      "name": "Demo Data Badge",
+      "kind": "chip",
+      "refersTo": "demo-badge",
+      "description": "Dashed amber honesty label wherever demo figures appear.",
+      "html": "<span class=\"ds-demo\" title=\"No backend is connected.\">Demo data</span>",
+      "css": ".ds-demo{font-family:Overpass,system-ui,sans-serif;display:inline-flex;align-items:center;padding:2px 8px;border-radius:3px;border:1px dashed rgba(240,180,60,.7);color:#F5CD72;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}"
+    },
+    {
+      "name": "Route Line",
+      "kind": "custom",
+      "refersTo": "route-chip-retrieval",
+      "description": "Signature: a process drawn as a transit line with passed, current and pending stations and a train dot.",
+      "html": "<div class=\"ds-rl\"><div class=\"ds-rl-track\"><span class=\"ds-rl-dim\"></span><span class=\"ds-rl-done\"></span><span class=\"ds-rl-st p\" style=\"left:0%\"></span><span class=\"ds-rl-st p\" style=\"left:25%\"></span><span class=\"ds-rl-st p ix\" style=\"left:50%\"></span><span class=\"ds-rl-st\" style=\"left:75%\"></span><span class=\"ds-rl-st\" style=\"left:100%\"></span><span class=\"ds-rl-train\"></span></div><ol class=\"ds-rl-names\"><li>Query</li><li>Auth</li><li>Vector</li><li>Rank</li><li>Top-K</li></ol></div>",
+      "css": ".ds-rl{font-family:Overpass,system-ui,sans-serif;width:420px;padding:8px 40px;background:#0B1230}.ds-rl-track{position:relative;height:32px}.ds-rl-dim,.ds-rl-done{position:absolute;left:0;top:50%;height:6px;transform:translateY(-50%);border-radius:9999px;background:#3B7FF0}.ds-rl-dim{right:0;opacity:.25}.ds-rl-done{width:50%;transition:width .5s ease-out}.ds-rl-st{position:absolute;top:50%;width:14px;height:14px;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:9999px;background:#0E1736;border:3px solid #3B7FF0;cursor:pointer;transition:transform .15s,box-shadow .3s}.ds-rl-st.p{background:#F2EFE6}.ds-rl-st.ix{width:20px;height:20px;box-shadow:0 0 0 2px #0B1230}.ds-rl-st:hover{transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 0 3px #0B1230,0 0 0 5px #3B7FF0}.ds-rl-train{position:absolute;left:50%;top:50%;width:26px;height:10px;transform:translate(-50%,-50%);border-radius:9999px;background:#3B7FF0;box-shadow:0 0 0 2px #0B1230,0 0 14px #3B7FF0}.ds-rl-names{display:grid;grid-template-columns:repeat(5,1fr);margin:8px -40px 0;padding:0;list-style:none;text-align:center;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#B9C1D9}"
+    },
+    {
+      "name": "Simulated Terminal",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "A store at the end of a spur in the feeding line's ink, honest about being simulated.",
+      "html": "<div class=\"ds-term\"><span class=\"ds-term-spur\"></span><div class=\"ds-term-box\"><span class=\"ds-term-name\">pgvector</span><span class=\"ds-term-sim\">simulated</span></div></div>",
+      "css": ".ds-term{font-family:Overpass,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;width:140px;background:#121D42;padding:0 0 12px}.ds-term-spur{width:5px;height:28px;background:#3B7FF0;border-radius:0 0 2px 2px}.ds-term-box{display:flex;flex-direction:column;align-items:center;width:116px;padding:6px 0;border:1px dashed rgba(240,180,60,.6);border-radius:4px;background:#16234D;box-shadow:inset 0 5px 0 #3B7FF0}.ds-term-name{margin-top:4px;font-size:11.5px;font-weight:700;color:#F2EFE6}.ds-term-sim{font-family:'Overpass Mono',ui-monospace,monospace;font-size:10px;color:#F5CD72}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Midnight Transit Diagram",
+    "overview": "AgentMemory is a network of lines that memories travel through, and the Observatory draws it that way. Processes are routes, steps are stations, stores are terminals, and a memory's history is a journey that can end on the Superseded branch. The ground is midnight enamel with raised enamel panels separated by 1px seams; text is warm porcelain. Four line inks carry four jobs and nothing else, so a colour on any screen says which line you are on.\n\nThe density is operational: a dashboard for inspecting and operating memory, read on a laptop or a projector. Overpass, from the Highway Gothic signage lineage, sets the interface; Overpass Mono sets every number. Labels behave like station signage: short, uppercase, tracked out. Lines bend only at 45° and 90°.\n\nThe system refuses the category default of an anonymous KPI card grid. Figures sit in a single seam-divided strip, and the map leads. It is also honest about state: demo data is always labelled, simulated stores say \"simulated\", and nothing implies a live connection.",
+    "keyCharacteristics": [
+      "Midnight enamel ground, tonal panels, 1px seams; shadow only on floating layers.",
+      "Four fixed line inks (scarlet Ingestion, cobalt Retrieval, amber Lifecycle, green Sharing).",
+      "A separate six-hue categorical palette for memory types and score factors.",
+      "Processes drawn as transit lines with station dots and interchange rings.",
+      "Overpass for signage and UI, Overpass Mono with tabular numerals for data.",
+      "Demo honesty as a visible, dashed-amber layer."
+    ],
+    "rules": [
+      {
+        "name": "The Fixed Inks Rule",
+        "body": "Scarlet is Ingestion, cobalt is Retrieval, amber is Lifecycle, green is Sharing, on every screen. A line ink never stands in for a memory type, a score factor or decoration. Cobalt's second job as the action ink is the only standing exception.",
+        "section": "colors"
+      },
+      {
+        "name": "The Separate Palette Rule",
+        "body": "Memory types and score factors draw from the six categorical hues, never from a line ink. Importance is Kiln Orange and Confidence is Gauge Magenta wherever they appear: score bars, factor stacks, histograms.",
+        "section": "colors"
+      },
+      {
+        "name": "The Struck Rule",
+        "body": "A superseded memory keeps its title, set in ink-3 with a 2px scarlet line-through, wherever it is listed. Candidates filtered out before ranking take the same strike.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signage Rule",
+        "body": "Uppercase is reserved for signage roles: station names, route chips, labels and table headers. Titles and prose stay in sentence case.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Numbers Rule",
+        "body": "Every number a user might compare is set in Overpass Mono with tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Panels never cast shadows. If it does not float over content, it gets a seam, not a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep each line ink on its line: scarlet Ingestion, cobalt Retrieval, amber Lifecycle, green Sharing.",
+      "**Do** colour memory types and score factors only from the six categorical hues. Importance is always Kiln Orange (#C9702A) and Confidence always Gauge Magenta (#D55181).",
+      "**Do** draw processes as route lines with station dots, and turn them vertical below sm.",
+      "**Do** put stores at the end of spurs in the feeding line's ink, dashed amber and labelled \"simulated\".",
+      "**Do** strike a superseded memory's title in a 2px scarlet line-through over ink-3 text.",
+      "**Do** label demo data wherever it appears: the dashed-amber Demo Data badge, \"simulated\", \"Not connected\", \"Active in demo\".",
+      "**Do** set every comparable number in Overpass Mono with tabular numerals.",
+      "**Do** separate resting surfaces with 1px enamel-600 seams and tonal steps; save the Pop shadow for floating layers.",
+      "**Do** bend diagram lines only at 45° and 90°."
+    ],
+    "donts": [
+      "**Don't** use a line ink for a memory type, a score factor, decoration or a notification count.",
+      "**Don't** call demo agents or stores \"connected\", or show green health for anything simulated.",
+      "**Don't** lay out key figures as a grid of separate KPI cards. They live in one seam-divided strip.",
+      "**Don't** mark the active nav item with a side stripe. It is a station dot on the cobalt spine.",
+      "**Don't** put shadows on panels at rest.",
+      "**Don't** use dashed borders for anything but simulated or demo state."
+    ]
+  }
+}

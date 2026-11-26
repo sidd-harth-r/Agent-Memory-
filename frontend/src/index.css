@@ -1,0 +1,93 @@
+@import '@fontsource/overpass/400.css';
+@import '@fontsource/overpass/600.css';
+@import '@fontsource/overpass/700.css';
+@import '@fontsource/overpass/800.css';
+@import '@fontsource/overpass-mono/400.css';
+@import '@fontsource/overpass-mono/600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html,
+  body {
+    @apply bg-enamel-900 text-porcelain font-sans text-base antialiased;
+  }
+  ::selection {
+    background: rgba(59, 127, 240, 0.45);
+    color: #fff;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #33477e transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: #26386a;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #33477e;
+  }
+  :focus-visible {
+    outline: 2px solid #8db3fa;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  input,
+  textarea,
+  select {
+    caret-color: #8db3fa;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  input[type='range'] {
+    accent-color: #3b7ff0;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply bg-enamel-800 border border-enamel-600 rounded-lg;
+  }
+  .label-caps {
+    @apply text-2xs font-semibold uppercase tracking-[0.08em] text-ink-3;
+  }
+  .station-name {
+    @apply text-xs font-semibold uppercase tracking-[0.06em];
+  }
+  .input {
+    @apply h-9 w-full rounded-md border border-enamel-600 bg-enamel-850 px-3 text-sm text-porcelain placeholder:text-ink-3 transition-colors hover:border-enamel-500 focus:border-line-cobalt focus:outline-none;
+  }
+  .th {
+    @apply px-3 py-2.5 text-left text-2xs font-semibold uppercase tracking-[0.08em] text-ink-3 whitespace-nowrap;
+  }
+  .td {
+    @apply px-3 py-3 align-middle text-sm;
+  }
+  .row-hover {
+    @apply transition-colors hover:bg-enamel-750 cursor-pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
