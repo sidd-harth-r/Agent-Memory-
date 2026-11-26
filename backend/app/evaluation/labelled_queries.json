@@ -1,0 +1,18 @@
+[
+  {"id": "q-db-arch", "query": "What database architecture was selected for this project?", "agent": "Frontend Agent", "relevant": ["M-0091", "M-0119", "M-0142"]},
+  {"id": "q-auth-bug", "query": "Which agent identified the authentication bug?", "agent": "Coding Agent", "relevant": ["M-0139"]},
+  {"id": "q-deploy", "query": "What were the previous deployment decisions?", "agent": "Coding Agent", "relevant": ["M-0069", "M-0101", "M-0141"]},
+  {"id": "q-pg-config", "query": "Find memories related to PostgreSQL configuration.", "agent": "Coding Agent", "relevant": ["M-0091", "M-0142", "M-0104", "M-0118", "M-0069"]},
+  {"id": "q-vector-index", "query": "How should the pgvector index be configured?", "agent": "Coding Agent", "relevant": ["M-0142"]},
+  {"id": "q-dupes", "query": "How are duplicate memories prevented when memory_store retries?", "agent": "Testing Agent", "relevant": ["M-0130", "M-0144"]},
+  {"id": "q-weights", "query": "What are the default adaptive ranking weights?", "agent": "Coding Agent", "relevant": ["M-0125"]},
+  {"id": "q-migrations", "query": "How do I run database migrations locally?", "agent": "Frontend Agent", "relevant": ["M-0104"]},
+  {"id": "q-embed-worker", "query": "Embedding worker memory limits and batching", "agent": "Testing Agent", "relevant": ["M-0145"]},
+  {"id": "q-project-embedding", "query": "Which embedding model does the project use?", "agent": "Coding Agent", "relevant": ["M-0143"]},
+  {"id": "q-embed-model", "query": "Which embedding model works best for code memories?", "agent": "Research Agent", "relevant": ["M-0140"]},
+  {"id": "q-recency", "query": "What recency half-life performed best?", "agent": "Research Agent", "relevant": ["M-0127"]},
+  {"id": "q-ratelimit", "query": "How should the SDK handle rate limiting?", "agent": "Frontend Agent", "relevant": ["M-0128"]},
+  {"id": "q-mcp-tools", "query": "Which MCP tools are available to agents?", "agent": "Documentation Agent", "relevant": ["M-0121", "M-0112", "M-0138"]},
+  {"id": "q-frontend-stack", "query": "What frontend stack does the project use?", "agent": "Frontend Agent", "relevant": ["M-0110"]},
+  {"id": "q-scope", "query": "Who can read personal memories?", "agent": "Coding Agent", "relevant": ["M-0115"]}
+]
