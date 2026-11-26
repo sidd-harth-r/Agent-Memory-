@@ -1,5 +1,6 @@
-# Local caches & model weights
+# Local caches, model weights, and design-tool scratch
 .cache/
+.impeccable/
 *.safetensors
 
 # Python
