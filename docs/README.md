@@ -1,9 +1,14 @@
 # AgentMemory Documentation
 
-Index of all product, architecture, implementation, and operational documentation for **AgentMemory** and the **Memory Observatory** dashboard.
+Index of all product, architecture, implementation, and handover documentation for **AgentMemory** and the **Memory Observatory** dashboard.
+
+## Handover & Status
+- [handover.md](./handover.md) — **Start here for handover:** complete dependencies, work done (Milestones 1–4), verification summary, and remaining Milestone 5+ scope.
+- [implementation_status.md](./implementation_status.md) — Milestone-by-milestone checklist, test counts, and deferred items.
+- [implementation_audit.md](./implementation_audit.md) — Milestone 1 repository audit and implementation plan.
 
 ## Product & Design
-- [PRD.md](./PRD.md) — Product Requirements Document (v1.0) covering functional/non-functional requirements, ranking formula, lifecycle states, and §8.3 demo scenario.
+- [PRD.md](./PRD.md) — Product Requirements Document (v1.0) covering requirements, ranking formula, lifecycle states, and §8.3 demo scenario.
 - [PRODUCT.md](./PRODUCT.md) — Product positioning, users, operating context, and core principles.
 - [DESIGN.md](./DESIGN.md) — Memory Observatory design system (*The Midnight Transit Diagram*): color tokens, typography, and component specs.
 
@@ -19,7 +24,3 @@ Index of all product, architecture, implementation, and operational documentatio
 - [project_workflow.md](./project_workflow.md) — Milestone sequence, day-to-day development loop, and engineering conventions.
 - [testing_and_evaluation.md](./testing_and_evaluation.md) — Backend `pytest` suite (64 tests), frontend checks, browser verification, and retrieval evaluation against the vector baseline.
 - [demo_script.md](./demo_script.md) — Guided live walkthrough script for the Memory Observatory.
-
-## Audits & Status
-- [implementation_audit.md](./implementation_audit.md) — Milestone 1 repository audit and implementation plan.
-- [implementation_status.md](./implementation_status.md) — Current status across Milestones 1–4 and deferred Milestone 5 scope.

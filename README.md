@@ -51,4 +51,4 @@ See [docs/architecture.md](./docs/architecture.md) for layer boundaries and requ
 - **Milestone 3:** Core Memory Engine — ingestion, scoring, embeddings, duplicate/conflict detection, lifecycle, adaptive retrieval & observability APIs (37 tests passing).
 - **Milestone 4:** Seeded scenario through the real engine, React frontend wired to live APIs, end-to-end scenario & contract tests (3 tests passing; 64 total).
 
-For full details, see [docs/README.md](./docs/README.md) and [docs/implementation_status.md](./docs/implementation_status.md).
+For full details, see [docs/README.md](./docs/README.md), [docs/handover.md](./docs/handover.md), and [docs/implementation_status.md](./docs/implementation_status.md).
