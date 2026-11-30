@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "agentmemory": {
+      "command": "D:/Projects/Agent Memory/mcp_server/.venv/Scripts/python.exe",
+      "args": [
+        "D:/Projects/Agent Memory/mcp_server/run_server.py"
+      ],
+      "env": {
+        "AGENTMEMORY_API_URL": "http://127.0.0.1:8000",
+        "AGENTMEMORY_API_TOKEN": "SET_LOCALLY_OR_IN_MCP_SERVER_ENV",
+        "AGENTMEMORY_DEFAULT_PROJECT": "AgentMemory Platform Development",
+        "AGENTMEMORY_LOG_LEVEL": "INFO"
+      }
+    }
+  }
+}

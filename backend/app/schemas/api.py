@@ -328,6 +328,7 @@ class SearchRequest(CamelModel):
     query: str = Field(min_length=2, max_length=500)
     agent_id: uuid.UUID | None = None
     project_id: uuid.UUID | None = None
+    memory_types: list[MemoryTypeCode] | None = Field(default=None, description="Filter results to these memory types")
     top_k: int = Field(default=5, ge=1, le=20)
     weights: Weights | None = None
     record_trace: bool = True

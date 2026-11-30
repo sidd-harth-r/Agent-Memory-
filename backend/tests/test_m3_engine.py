@@ -248,3 +248,12 @@ def test_data_persists_across_app_restart(client, team):
     with TestClient(create_app()) as fresh:
         r = fresh.get(f"{API}/memories/M-0001", headers=team["a"]["headers"])
         assert r.status_code == 200 and r.json()["title"] == DB_ARCH["title"]
+
+
+def test_search_filters_by_memory_types(client, team):
+    arch = store(client, team["a"], team["pid"], DB_ARCH, team["coding"])["memory"]
+    bug = store(client, team["c"], team["pid"], BUG, team["testing"])["memory"]
+    res = search(client, team["b"], "PostgreSQL pgvector JWT", team["frontend"], projectId=team["pid"], memoryTypes=["bug_fix"])
+    codes = {c["code"] for c in res["candidates"]}
+    assert bug["code"] in codes
+    assert arch["code"] not in codes

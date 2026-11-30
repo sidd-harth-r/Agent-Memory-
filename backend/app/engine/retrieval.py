@@ -60,16 +60,17 @@ def search(db: Session, user: User, req: SearchRequest, *, at: datetime | None =
     project_ids, personal = access.effective_search_scope(db, user, agent)
     scope = _scope_clause(user, project_ids, personal, req.project_id)
     embedded = Memory.status.in_(EMBEDDED_STATUSES)
+    type_filter = Memory.type_code.in_(req.memory_types) if req.memory_types else None
     indexed = db.scalar(select(func.count()).select_from(MemoryEmbedding).join(Memory).where(embedded)) or 0
     rows = []
     if scope is not None:
         db.execute(text(f"SET LOCAL hnsw.ef_search = {int(settings.hnsw_ef_search)}"))
         db.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
         dist = MemoryEmbedding.embedding.cosine_distance(qvec)
-        rows = db.execute(
-            select(Memory, (1 - dist).label("sim")).join(MemoryEmbedding, MemoryEmbedding.memory_id == Memory.id)
-            .where(embedded, scope).order_by(dist).limit(settings.retrieval_candidate_pool)
-        ).all()
+        q = select(Memory, (1 - dist).label("sim")).join(MemoryEmbedding, MemoryEmbedding.memory_id == Memory.id).where(embedded, scope)
+        if type_filter is not None:
+            q = q.where(type_filter)
+        rows = db.execute(q.order_by(dist).limit(settings.retrieval_candidate_pool)).all()
     rows = [(m, float(s)) for m, s in rows if float(s) >= settings.retrieval_similarity_floor]
     stages.append(StageOut(key="vector", label="Vector search", duration_ms=round((time.perf_counter() - t) * 1000, 2),
                            detail=f"pgvector HNSW cosine search over {indexed} vectors → {len(rows)} candidates"))
