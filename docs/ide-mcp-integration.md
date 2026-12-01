@@ -74,6 +74,18 @@ AGENTMEMORY_LOG_LEVEL=INFO
 
 *(Optional)* Set `AGENTMEMORY_AGENT_ID=<agent-uuid>` if you registered a dedicated MCP agent via `POST /api/v1/agents` and want all retrievals/proposals attributed to that agent.
 
+### Token Expiration & Refresh
+JWT access tokens expire after **12 hours** (`jwt_expires_minutes: 720` in `backend/app/config.py`). Restarting the FastAPI backend does **not** refresh the token; once expired, backend calls return `401 Unauthorized`.
+
+To refresh `AGENTMEMORY_API_TOKEN` in `mcp_server/.env` (with the backend running):
+
+```powershell
+$res = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/auth/login" -Method POST -ContentType "application/json" -Body '{"email":"ananya@agentmemory.dev","password":"agentmemory-demo"}'
+(Get-Content "d:\Projects\Agent Memory\mcp_server\.env") -replace '^AGENTMEMORY_API_TOKEN=.*', "AGENTMEMORY_API_TOKEN=$($res.accessToken)" | Set-Content "d:\Projects\Agent Memory\mcp_server\.env"
+```
+
+Then reload the MCP server in Antigravity (**MCP Servers → Refresh**, or `agy mcp disable agentmemory` followed by `agy mcp enable agentmemory`) so the restarted process reads the new token. *(For longer local dev sessions, you can also set `JWT_EXPIRES_MINUTES=43200` in `backend/.env` before generating a token.)*
+
 ---
 
 ## 4. IDE Configuration

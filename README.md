@@ -25,6 +25,7 @@ See [docs/architecture.md](./docs/architecture.md) for layer boundaries and requ
 ## Quick Start
 
 1. **Start PostgreSQL (pgvector) & MongoDB** — see [docs/setup_and_installation.md](./docs/setup_and_installation.md).
+   - **MongoDB (Windows service, `Manual` / on-demand):** Start with `net start MongoDB` and stop with `net stop MongoDB` in an Administrator terminal.
 2. **Backend:**
    ```bash
    cd backend
@@ -43,6 +44,14 @@ See [docs/architecture.md](./docs/architecture.md) for layer boundaries and requ
    npm run dev
    ```
    Open `http://localhost:5173`.
+4. **MCP Server (IDE Agent Integration — Antigravity / Cursor / VS Code):**
+   ```bash
+   cd mcp_server
+   python -m venv .venv
+   .venv/Scripts/python -m pip install -e ".[dev]"
+   cp .env.example .env   # set AGENTMEMORY_API_TOKEN from POST /api/v1/auth/login
+   ```
+   Then point your IDE's MCP config (`~/.gemini/config/mcp_config.json` for Antigravity) at `mcp_server/run_server.py` (see [`mcp_server/mcp_config.example.json`](./mcp_server/mcp_config.example.json)). Full setup, token refresh, and usage instructions are in [`docs/ide-mcp-integration.md`](./docs/ide-mcp-integration.md) and [`AGENTS.md`](./AGENTS.md).
 
 ## Project Status (Milestones 1–4 Complete)
 
