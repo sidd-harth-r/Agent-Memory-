@@ -45,13 +45,59 @@ See [docs/architecture.md](./docs/architecture.md) for layer boundaries and requ
    ```
    Open `http://localhost:5173`.
 4. **MCP Server (IDE Agent Integration — Antigravity / Cursor / VS Code):**
+
+   You can connect your IDE to either a **local STDIO MCP server** or the **cloud Streamable HTTP MCP server** deployed on AWS EC2.
+
+   ### Option A: Local MCP Server (STDIO)
+
    ```bash
    cd mcp_server
    python -m venv .venv
    .venv/Scripts/python -m pip install -e ".[dev]"
    cp .env.example .env   # set AGENTMEMORY_API_TOKEN from POST /api/v1/auth/login
    ```
-   Then point your IDE's MCP config (`~/.gemini/config/mcp_config.json` for Antigravity) at `mcp_server/run_server.py` (see [`mcp_server/mcp_config.example.json`](./mcp_server/mcp_config.example.json)). Full setup, token refresh, and usage instructions are in [`docs/ide-mcp-integration.md`](./docs/ide-mcp-integration.md) and [`AGENTS.md`](./AGENTS.md).
+
+   Add a local entry to your IDE's MCP config (`~/.gemini/config/mcp_config.json` for Antigravity; see [`mcp_server/mcp_config.example.json`](./mcp_server/mcp_config.example.json)):
+
+   ```json
+   {
+     "mcpServers": {
+       "agentmemory-local": {
+         "command": "D:/Projects/Agent Memory/mcp_server/.venv/Scripts/python.exe",
+         "args": [
+           "D:/Projects/Agent Memory/mcp_server/run_server.py"
+         ],
+         "env": {
+           "AGENTMEMORY_API_URL": "http://127.0.0.1:8000",
+           "AGENTMEMORY_API_TOKEN": "YOUR_LOCAL_JWT_OR_PAT_TOKEN",
+           "AGENTMEMORY_DEFAULT_PROJECT": "AgentMemory Platform Development",
+           "AGENTMEMORY_LOG_LEVEL": "INFO"
+         }
+       }
+     }
+   }
+   ```
+
+   ### Option B: Cloud MCP Server on AWS EC2 (Streamable HTTP)
+
+   1. Open your deployed Memory Observatory UI (`https://<EC2_PUBLIC_IP>.sslip.io` or your custom domain) and sign in.
+   2. Go to **Settings → MCP integration → Personal Access Tokens**, generate a token, and copy the `am_pat_...` value.
+   3. Add the remote `serverUrl` and `Authorization` header to `~/.gemini/config/mcp_config.json` (you can keep both `"agentmemory-local"` and `"agentmemory"` side by side):
+
+   ```json
+   {
+     "mcpServers": {
+       "agentmemory": {
+         "serverUrl": "https://<EC2_PUBLIC_IP>.sslip.io/mcp",
+         "headers": {
+           "Authorization": "Bearer am_pat_YOUR_COPIED_TOKEN"
+         }
+       }
+     }
+   }
+   ```
+
+   > **Note:** Replace `<EC2_PUBLIC_IP>.sslip.io` with your EC2 `DOMAIN` from `.env` (or your custom domain). Full local setup is in [`docs/ide-mcp-integration.md`](./docs/ide-mcp-integration.md), cloud setup is in [`docs/AWS_EC2_DEPLOYMENT_GUIDE.md`](./docs/AWS_EC2_DEPLOYMENT_GUIDE.md), and agent usage rules are in [`AGENTS.md`](./AGENTS.md).
 
 ## Project Status (Milestones 1–4 Complete)
 
