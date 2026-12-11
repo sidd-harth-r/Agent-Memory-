@@ -25,7 +25,16 @@ _mongo_db_name: str = settings.mongo_db
 def configure(database_url: str | None = None, mongo_db: str | None = None) -> None:
     """(Re)configure connections. Tests call this with the test database URLs."""
     global _engine, _SessionLocal, _mongo_db_name
-    _engine = create_engine(database_url or settings.database_url, pool_pre_ping=True, future=True)
+    if _engine is not None:
+        _engine.dispose()
+    _engine = create_engine(
+        database_url or settings.database_url,
+        pool_pre_ping=True,
+        pool_size=settings.db_pool_size,
+        max_overflow=settings.db_max_overflow,
+        pool_recycle=settings.db_pool_recycle,
+        future=True,
+    )
     _SessionLocal = sessionmaker(bind=_engine, autoflush=False, expire_on_commit=False)
     if mongo_db:
         _mongo_db_name = mongo_db
@@ -60,3 +69,15 @@ def _mongo_client() -> MongoClient:
 
 def get_mongo() -> Database:
     return _mongo_client()[_mongo_db_name]
+
+
+def close_connections() -> None:
+    """Gracefully dispose SQLAlchemy connection pool and close MongoClient on shutdown."""
+    global _engine, _SessionLocal
+    if _engine is not None:
+        _engine.dispose()
+        _engine = None
+        _SessionLocal = None
+    if _mongo_client.cache_info().currsize > 0:
+        _mongo_client().close()
+        _mongo_client.cache_clear()

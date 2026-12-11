@@ -1,6 +1,6 @@
 /** Authentication and profile — REST /api/v1/auth, /users/me */
 import type { RankingWeights, User } from '../types';
-import { dataChanged, get, patch, post, setToken } from './api';
+import { dataChanged, del, get, patch, post, setToken } from './api';
 import { toUser } from './mappers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -48,4 +48,31 @@ export async function updateSettings(body: { weights?: RankingWeights; threshold
   const s = await patch<EngineSettings>('/settings', body);
   dataChanged();
   return s;
+}
+
+// ─── Personal Access Tokens — /api/v1/tokens ─────────────────────────────────
+export interface ApiToken {
+  id: string;
+  name: string;
+  tokenPrefix: string;
+  expiresAt: string | null;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface ApiTokenCreated extends ApiToken {
+  token: string;
+}
+
+export function listApiTokens(): Promise<ApiToken[]> {
+  return get('/tokens');
+}
+
+export function createApiToken(name: string, expiresDays: number | null = 90): Promise<ApiTokenCreated> {
+  return post('/tokens', { name, expiresDays });
+}
+
+export function revokeApiToken(id: string): Promise<void> {
+  return del(`/tokens/${id}`);
 }

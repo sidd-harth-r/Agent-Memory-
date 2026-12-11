@@ -1,0 +1,48 @@
+{$DOMAIN::80} {
+    encode zstd gzip
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # FastAPI Backend (REST API + OpenAPI docs + /health)
+    @backend {
+        path /api/* /docs /docs/* /redoc /health
+    }
+    handle @backend {
+        request_body {
+            max_size 2MB
+        }
+        reverse_proxy backend:8000 {
+            transport http {
+                read_timeout 60s
+                write_timeout 60s
+            }
+        }
+    }
+
+    # Remote MCP Server (Streamable HTTP + SSE)
+    @mcp {
+        path /mcp /mcp/*
+    }
+    handle @mcp {
+        request_body {
+            max_size 2MB
+        }
+        reverse_proxy mcp_server:8765 {
+            flush_interval -1
+            transport http {
+                read_timeout 120s
+                write_timeout 120s
+            }
+        }
+    }
+
+    # Frontend SPA (Nginx)
+    handle {
+        reverse_proxy frontend:80
+    }
+}

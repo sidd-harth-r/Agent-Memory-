@@ -13,12 +13,23 @@ from __future__ import annotations
 
 import logging
 import sys
+import time
 import uuid
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.transport_security import TransportSecuritySettings
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
-from agentmemory_mcp.backend_client import BackendError, MemoryBackendClient
+from agentmemory_mcp.backend_client import (
+    BackendError,
+    MemoryBackendClient,
+    get_effective_token,
+    reset_request_auth,
+    set_request_auth,
+    token_fingerprint,
+)
 from agentmemory_mcp.config import get_settings
 
 # ── Configuration & logging ──────────────────────────────────────────────────
@@ -56,16 +67,18 @@ VALID_MEMORY_TYPES = frozenset({
     "preference",
 })
 
-# ── Project resolution cache ────────────────────────────────────────────────
+# ── Per-user project resolution cache (isolated by token fingerprint) ────────
 
-_project_cache: dict[str, str] | None = None  # name.lower() -> uuid
+_project_caches: dict[str, tuple[float, dict[str, str]]] = {}  # fingerprint -> (expires_at, {name.lower() -> uuid})
+_MAX_CACHED_USERS = 256
 
 
 async def _resolve_project_id(project: str) -> str:
     """Resolve a project name or UUID string to a UUID string.
 
     If `project` is already a valid UUID, return it directly.
-    Otherwise, fetch the user's project list and match by name (case-insensitive).
+    Otherwise, fetch the caller's project list and match by name (case-insensitive).
+    Cache is strictly isolated per caller token fingerprint and bounded by TTL.
     """
     cleaned = project.strip()
     if not cleaned:
@@ -76,26 +89,40 @@ async def _resolve_project_id(project: str) -> str:
     except ValueError:
         pass
 
-    global _project_cache
-    if _project_cache is None:
-        try:
-            projects = await backend.list_projects()
-            _project_cache = {p["name"].lower(): str(p["id"]) for p in projects}
-        except BackendError:
-            _project_cache = {}
+    fp = token_fingerprint(get_effective_token(settings.api_token))
+    now = time.monotonic()
+    ttl = settings.project_cache_ttl
 
-    resolved = _project_cache.get(cleaned.lower())
-    if resolved is None:
-        # Refresh cache once in case a new project was created
+    cached_entry = _project_caches.get(fp)
+    mapping: dict[str, str] | None = None
+    if cached_entry is not None and ttl > 0 and cached_entry[0] > now:
+        mapping = cached_entry[1]
+
+    if mapping is None:
         try:
             projects = await backend.list_projects()
-            _project_cache = {p["name"].lower(): str(p["id"]) for p in projects}
+            mapping = {p["name"].lower(): str(p["id"]) for p in projects}
+        except BackendError:
+            mapping = {}
+        if ttl > 0:
+            if len(_project_caches) >= _MAX_CACHED_USERS:
+                _project_caches.clear()
+            _project_caches[fp] = (now + ttl, mapping)
+
+    resolved = mapping.get(cleaned.lower())
+    if resolved is None:
+        # Refresh once in case a new project was created
+        try:
+            projects = await backend.list_projects()
+            mapping = {p["name"].lower(): str(p["id"]) for p in projects}
+            if ttl > 0:
+                _project_caches[fp] = (now + ttl, mapping)
         except BackendError:
             pass
-        resolved = _project_cache.get(cleaned.lower())
+        resolved = mapping.get(cleaned.lower())
 
     if resolved is None:
-        available = ", ".join(sorted(_project_cache.keys())) if _project_cache else "(none loaded)"
+        available = ", ".join(sorted(mapping.keys())) if mapping else "(none loaded)"
         raise ValueError(
             f"Project '{cleaned}' not found. Use a valid project UUID or exact project name. "
             f"Available projects: {available}"
@@ -104,9 +131,8 @@ async def _resolve_project_id(project: str) -> str:
 
 
 def _invalidate_project_cache() -> None:
-    """Clear the project cache so the next resolution fetches fresh data."""
-    global _project_cache
-    _project_cache = None
+    """Clear all cached project mappings so the next resolution fetches fresh data."""
+    _project_caches.clear()
 
 
 # ── Formatting & shared execution helpers ───────────────────────────────────
@@ -422,20 +448,122 @@ async def propose_memory(
     return result
 
 
-# ── Entry point ──────────────────────────────────────────────────────────────
+# ── Streamable HTTP ASGI wrapper & Entry point ──────────────────────────────
 
-def main() -> None:
-    """Run the AgentMemory MCP server on stdio transport."""
-    if not settings.api_token:
-        logger.warning(
-            "AGENTMEMORY_API_TOKEN is not set. The server will start but backend calls will fail with 401. "
-            "Set the token in .env or as an environment variable."
-        )
-    logger.info(
-        "AgentMemory MCP server starting — backend: %s, transport: stdio",
-        settings.api_url,
+class AuthPassThroughMiddleware:
+    """ASGI middleware for per-user Bearer token pass-through on Streamable HTTP.
+
+    - Serves unauthenticated GET /health for container/proxy liveness checks.
+    - Extracts `Authorization: Bearer <token>` and optional `X-Agent-Id` into async
+      ContextVars so concurrent sessions never share credentials or cached state.
+    - Rejects unauthenticated MCP requests with 401 when `mcp_require_auth` is True.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        path = scope.get("path", "")
+        if path == "/health":
+            resp = JSONResponse(
+                {
+                    "status": "ok",
+                    "service": "agentmemory-mcp",
+                    "transport": "streamable-http",
+                    "endpoint": settings.mcp_path,
+                }
+            )
+            await resp(scope, receive, send)
+            return
+
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        auth_header = headers.get("authorization", "").strip()
+        bearer_token: str | None = None
+        if auth_header.lower().startswith("bearer "):
+            candidate = auth_header[7:].strip()
+            if candidate:
+                bearer_token = candidate
+
+        if bearer_token is None and settings.mcp_allow_env_token_fallback and settings.api_token.strip():
+            bearer_token = settings.api_token.strip()
+
+        if settings.mcp_require_auth and not bearer_token:
+            resp = JSONResponse(
+                {"error": "Authentication required. Provide Authorization: Bearer <token>."},
+                status_code=401,
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+            await resp(scope, receive, send)
+            return
+
+        agent_id = headers.get("x-agent-id", "").strip() or None
+        ctx_tokens = set_request_auth(bearer_token, agent_id)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            reset_request_auth(ctx_tokens)
+
+
+def create_http_app() -> ASGIApp:
+    """Build the Streamable HTTP Starlette/ASGI app with DNS rebinding and token pass-through."""
+    transport_security = TransportSecuritySettings(
+        enable_dns_rebinding_protection=settings.mcp_dns_rebinding_protection,
+        allowed_hosts=settings.allowed_hosts_list,
+        allowed_origins=settings.allowed_origins_list,
     )
-    mcp.run(transport="stdio")
+    starlette_app = mcp.streamable_http_app(
+        streamable_http_path=settings.mcp_path,
+        stateless_http=settings.mcp_stateless_http,
+        transport_security=transport_security,
+        host=settings.mcp_host,
+    )
+    return AuthPassThroughMiddleware(starlette_app)
+
+
+def main(
+    transport: str | None = None,
+    host: str | None = None,
+    port: int | None = None,
+) -> None:
+    """Run the AgentMemory MCP server on stdio or streamable-http transport."""
+    selected_transport = (transport or settings.mcp_transport).strip().lower()
+
+    if selected_transport == "stdio":
+        if not settings.api_token:
+            logger.warning(
+                "AGENTMEMORY_API_TOKEN is not set. The server will start but backend calls will fail with 401. "
+                "Set the token in .env or as an environment variable."
+            )
+        logger.info("AgentMemory MCP server starting — backend: %s, transport: stdio", settings.api_url)
+        mcp.run(transport="stdio")
+        return
+
+    if selected_transport in ("streamable-http", "streamable_http", "http"):
+        import uvicorn
+
+        bind_host = host or settings.mcp_host
+        bind_port = port or settings.mcp_port
+        logger.info(
+            "AgentMemory MCP server starting — backend: %s, transport: streamable-http, listen: %s:%s%s, require_auth: %s",
+            settings.api_url,
+            bind_host,
+            bind_port,
+            settings.mcp_path,
+            settings.mcp_require_auth,
+        )
+        uvicorn.run(
+            create_http_app(),
+            host=bind_host,
+            port=bind_port,
+            log_level=settings.log_level.lower(),
+        )
+        return
+
+    raise ValueError(f"Unsupported MCP transport '{selected_transport}'. Use 'stdio' or 'streamable-http'.")
 
 
 if __name__ == "__main__":

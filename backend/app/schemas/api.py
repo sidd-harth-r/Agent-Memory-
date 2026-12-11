@@ -384,3 +384,22 @@ class SettingsOut(CamelModel):
 class SettingsUpdate(CamelModel):
     weights: Weights | None = None
     thresholds: dict[str, float] | None = None
+
+
+class ApiTokenCreate(CamelModel):
+    name: str = Field(min_length=2, max_length=120)
+    expires_days: int | None = Field(default=90, ge=1, le=3650)
+
+
+class ApiTokenOut(CamelModel):
+    id: uuid.UUID
+    name: str
+    token_prefix: str
+    expires_at: datetime | None
+    last_used_at: datetime | None
+    revoked_at: datetime | None
+    created_at: datetime
+
+
+class ApiTokenCreatedOut(ApiTokenOut):
+    token: str

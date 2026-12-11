@@ -39,7 +39,7 @@ def _database():
 TABLES = [
     "memory_access_log", "memory_feedback", "memory_conflicts", "memory_relationships", "memory_consolidations",
     "memory_versions", "memory_embeddings", "memories", "agent_projects", "agents", "project_members", "projects",
-    "system_settings", "users",
+    "system_settings", "api_tokens", "users",
 ]
 
 

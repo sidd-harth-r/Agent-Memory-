@@ -1,0 +1,20 @@
+# Local development override for Docker Compose.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+services:
+  postgres:
+    ports:
+      - "5433:5432"
+
+  mongodb:
+    ports:
+      - "27017:27017"
+
+  backend:
+    environment:
+      APP_ENV: development
+      CORS_ORIGINS: http://localhost:5173,http://localhost
+      CORS_ORIGIN_REGEX: "^http://(localhost|127\\.0\\.0\\.1|\\[::1\\]):\\d+$"
+
+  caddy:
+    environment:
+      DOMAIN: ":80"

@@ -7,7 +7,7 @@ import { useAsync } from '../hooks/useAsync';
 import { useDirectory } from '../hooks/useDirectory';
 import { getInfrastructure } from '../services/observabilityService';
 import { rerank, searchMemories, type SearchResponse } from '../services/searchService';
-import { getSettings, updateProfile, updateSettings } from '../services/authService';
+import { createApiToken, getSettings, listApiTokens, revokeApiToken, updateProfile, updateSettings, type ApiToken } from '../services/authService';
 import { API_BASE_URL } from '../services/api';
 import { Button } from '../components/common/Button';
 import { Field, KeyValue, LoadingRows, PageHeader, Select } from '../components/common/Layout';
@@ -227,6 +227,42 @@ export default function SettingsPage() {
   const [roleTitle, setRoleTitle] = useState(user?.role ?? '');
   const [savingProfile, setSavingProfile] = useState(false);
 
+  const [tokens, setTokens] = useState<ApiToken[] | null>(null);
+  const [tokenName, setTokenName] = useState('');
+  const [creatingToken, setCreatingToken] = useState(false);
+  const [newTokenValue, setNewTokenValue] = useState<string | null>(null);
+
+  useEffect(() => {
+    listApiTokens().then(setTokens).catch(() => setTokens([]));
+  }, []);
+
+  const handleCreateToken = async () => {
+    const trimmed = tokenName.trim();
+    if (trimmed.length < 2) return;
+    setCreatingToken(true);
+    try {
+      const created = await createApiToken(trimmed, 90);
+      setNewTokenValue(created.token);
+      setTokenName('');
+      setTokens((prev) => (prev ? [created, ...prev] : [created]));
+      notify({ tone: 'success', title: 'Personal access token created', body: 'Copy it now — it will not be shown again.' });
+    } catch (e) {
+      notify({ tone: 'error', title: 'Could not create token', body: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setCreatingToken(false);
+    }
+  };
+
+  const handleRevokeToken = async (id: string) => {
+    try {
+      await revokeApiToken(id);
+      setTokens((prev) => prev?.map((t) => (t.id === id ? { ...t, revokedAt: new Date().toISOString() } : t)) ?? null);
+      notify({ tone: 'success', title: 'Token revoked' });
+    } catch (e) {
+      notify({ tone: 'error', title: 'Could not revoke token', body: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [hash]);
@@ -243,11 +279,15 @@ export default function SettingsPage() {
       setSavingProfile(false);
     }
   };
+  const mcpEndpoint = typeof window !== 'undefined' ? `${window.location.origin}/mcp` : 'http://localhost:8765/mcp';
   const mcpConfig = `{
   "mcpServers": {
     "agentmemory": {
-      "url": "http://localhost:8765/mcp",
-      "headers": { "Authorization": "Bearer <AGENTMEMORY_API_KEY>", "X-Agent-Id": "<agent-id>" }
+      "serverUrl": "${mcpEndpoint}",
+      "headers": {
+        "Authorization": "Bearer ${newTokenValue ?? '<AGENTMEMORY_PAT_TOKEN>'}",
+        "X-Agent-Id": "<optional-agent-uuid>"
+      }
     }
   }
 }`;
@@ -350,9 +390,9 @@ export default function SettingsPage() {
             </div>
           </Section>
 
-          <Section id="mcp" title="MCP integration" description="Planned for Milestone 5: not implemented yet. This is the configuration agents will use once the MCP server exists.">
+          <Section id="mcp" title="MCP integration" description="Remote Streamable HTTP endpoint for IDE agents (Antigravity, Cursor, VS Code). Uses per-user Bearer token pass-through.">
             <div className="flex flex-wrap gap-1.5">
-              {['memory_store', 'memory_search', 'memory_get', 'memory_update', 'memory_delete', 'memory_consolidate', 'memory_feedback'].map((t) => (
+              {['get_relevant_context', 'search_memories', 'propose_memory'].map((t) => (
                 <span key={t} className="rounded border border-enamel-500 px-2 py-0.5 font-mono text-xs text-ink-2">
                   {t}
                 </span>
@@ -364,7 +404,57 @@ export default function SettingsPage() {
                 <CopyButton text={mcpConfig} />
               </div>
             </div>
-            <p className="mt-2 text-xs text-ink-3">Placeholders in angle brackets are filled in by each agent’s operator. No real credentials appear here.</p>
+            <p className="mt-2 text-xs text-ink-3">Generate a personal access token below and paste it as your Bearer token. Never commit tokens to version control.</p>
+
+            <div className="mt-5 border-t border-enamel-600 pt-4">
+              <h4 className="text-sm font-semibold text-porcelain">Personal Access Tokens</h4>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={tokenName}
+                  onChange={(e) => setTokenName(e.target.value)}
+                  placeholder="Token label (e.g. Antigravity Laptop)"
+                  className="input flex-1 min-w-[200px]"
+                />
+                <Button variant="primary" onClick={handleCreateToken} loading={creatingToken} disabled={tokenName.trim().length < 2}>
+                  Generate token
+                </Button>
+              </div>
+              {newTokenValue && (
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-status-ok/50 bg-enamel-950 px-3 py-2">
+                  <code className="truncate font-mono text-xs text-status-ok">{newTokenValue}</code>
+                  <CopyButton text={newTokenValue} />
+                </div>
+              )}
+              <div className="mt-3 divide-y divide-enamel-600 rounded-md border border-enamel-600">
+                {tokens === null ? (
+                  <div className="p-3 text-xs text-ink-3">Loading tokens...</div>
+                ) : tokens.length === 0 ? (
+                  <div className="p-3 text-xs text-ink-3">No personal access tokens yet.</div>
+                ) : (
+                  tokens.map((t) => (
+                    <div key={t.id} className="flex items-center justify-between gap-3 px-3 py-2 text-xs">
+                      <div>
+                        <span className="font-semibold text-porcelain">{t.name}</span>{' '}
+                        <span className="font-mono text-ink-3">({t.tokenPrefix}…)</span>
+                        {t.revokedAt ? (
+                          <span className="ml-2 text-status-err">Revoked</span>
+                        ) : t.lastUsedAt ? (
+                          <span className="ml-2 text-ink-3">Last used {new Date(t.lastUsedAt).toLocaleDateString()}</span>
+                        ) : (
+                          <span className="ml-2 text-ink-3">Never used</span>
+                        )}
+                      </div>
+                      {!t.revokedAt && (
+                        <Button variant="ghost" onClick={() => handleRevokeToken(t.id)}>
+                          Revoke
+                        </Button>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
           </Section>
 
           <Section id="database" title="Database health" description="Live checks from GET /api/v1/system/health.">

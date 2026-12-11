@@ -13,7 +13,7 @@ docker run -d --name agentmemory-postgres -e POSTGRES_USER=agentmemory -e POSTGR
 docker exec agentmemory-postgres psql -U agentmemory -d agentmemory -c "CREATE DATABASE agentmemory_test;"
 ```
 
-**MongoDB**: any local MongoDB on `mongodb://localhost:27017` (the Windows service `net start MongoDB`, run as administrator).
+**MongoDB**: any local MongoDB on `mongodb://localhost:27017` (configured as a `Manual` / on-demand Windows service: run `net start MongoDB` to start and `net stop MongoDB` to stop in an Administrator terminal).
 
 ## 2. Backend
 

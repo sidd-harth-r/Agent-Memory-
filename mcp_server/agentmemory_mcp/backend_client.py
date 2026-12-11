@@ -9,6 +9,8 @@ Responsibilities:
 from __future__ import annotations
 
 import asyncio
+from contextvars import ContextVar, Token
+import hashlib
 import logging
 import time
 import uuid
@@ -19,6 +21,38 @@ import httpx
 from agentmemory_mcp.config import MCPSettings
 
 logger = logging.getLogger("agentmemory_mcp.client")
+
+_request_token: ContextVar[str | None] = ContextVar("am_request_token", default=None)
+_request_agent_id: ContextVar[str | None] = ContextVar("am_request_agent_id", default=None)
+
+
+def set_request_auth(token: str | None, agent_id: str | None = None) -> tuple[Token[str | None], Token[str | None]]:
+    """Bind per-request Bearer token and optional Agent ID to the current async context."""
+    return _request_token.set(token), _request_agent_id.set(agent_id)
+
+
+def reset_request_auth(tokens: tuple[Token[str | None], Token[str | None]]) -> None:
+    """Restore previous async context auth state."""
+    t_tok, a_tok = tokens
+    _request_token.reset(t_tok)
+    _request_agent_id.reset(a_tok)
+
+
+def get_effective_token(default_token: str = "") -> str:
+    """Return the per-request token if present, otherwise the configured default token."""
+    return _request_token.get() or default_token
+
+
+def get_effective_agent_id(default_agent_id: str | None = None) -> str | None:
+    """Return the per-request X-Agent-Id if present, otherwise the configured default agent_id."""
+    return _request_agent_id.get() or default_agent_id
+
+
+def token_fingerprint(token: str) -> str:
+    """Non-reversible short hash of a token for isolated per-user cache keys and safe logging."""
+    if not token:
+        return "anon"
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()[:16]
 
 
 class BackendError(Exception):
@@ -37,11 +71,14 @@ class MemoryBackendClient:
         self._base_url = settings.api_url.rstrip("/") + settings.api_prefix
         self._timeout = settings.timeout
         self._agent_id = settings.agent_id.strip() or None
-        self._headers: dict[str, str] = {
-            "Content-Type": "application/json",
-        }
-        if settings.api_token:
-            self._headers["Authorization"] = f"Bearer {settings.api_token}"
+        self._default_token = settings.api_token.strip()
+
+    def _build_headers(self) -> dict[str, str]:
+        headers: dict[str, str] = {"Content-Type": "application/json"}
+        token = get_effective_token(self._default_token)
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        return headers
 
     def _correlation_id(self) -> str:
         return f"mcp-{uuid.uuid4().hex[:12]}"
@@ -71,15 +108,16 @@ class MemoryBackendClient:
         t_start = time.perf_counter()
 
         logger.info("-> %s %s [%s] %s", method, path, correlation_id, operation)
+        headers = self._build_headers()
         try:
             if client is not None:
                 response = await client.request(
-                    method, url, headers=self._headers, json=json, params=params
+                    method, url, headers=headers, json=json, params=params
                 )
             else:
                 async with httpx.AsyncClient(timeout=self._timeout) as owned:
                     response = await owned.request(
-                        method, url, headers=self._headers, json=json, params=params
+                        method, url, headers=headers, json=json, params=params
                     )
         except httpx.TimeoutException:
             duration = round((time.perf_counter() - t_start) * 1000, 1)
@@ -120,8 +158,9 @@ class MemoryBackendClient:
             payload["projectId"] = project_id
         if memory_types:
             payload["memoryTypes"] = memory_types
-        if self._agent_id:
-            payload["agentId"] = self._agent_id
+        effective_agent_id = get_effective_agent_id(self._agent_id)
+        if effective_agent_id:
+            payload["agentId"] = effective_agent_id
         return await self._request("POST", "/memories/search", json=payload, operation="search_memories")
 
     async def get_memory(
@@ -175,8 +214,9 @@ class MemoryBackendClient:
         }
         if project_id:
             payload["projectId"] = project_id
-        if self._agent_id:
-            payload["agentId"] = self._agent_id
+        effective_agent_id = get_effective_agent_id(self._agent_id)
+        if effective_agent_id:
+            payload["agentId"] = effective_agent_id
         if memory_type:
             payload["type"] = memory_type
         if tags:

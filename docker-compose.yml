@@ -1,0 +1,196 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: agentmemory-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agentmemory}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-agentmemory}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - agentmemory_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agentmemory} -d ${POSTGRES_DB:-agentmemory}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    mem_limit: 1536m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  mongodb:
+    image: mongo:7
+    container_name: agentmemory-mongodb
+    restart: unless-stopped
+    volumes:
+      - mongodata:/data/db
+    networks:
+      - agentmemory_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: agentmemory-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      EXPOSE_DOCS: ${EXPOSE_DOCS:-true}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agentmemory}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-agentmemory}
+      MONGO_URL: mongodb://mongodb:27017
+      MONGO_DB: ${MONGO_DB:-agentmemory}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required (min 32 chars)}
+      JWT_EXPIRES_MINUTES: ${JWT_EXPIRES_MINUTES:-720}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-384}
+      HF_HOME: /app/.cache/hf
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost}
+      CORS_ORIGIN_REGEX: ${CORS_ORIGIN_REGEX:-}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-1}
+    volumes:
+      - hf_cache:/app/.cache/hf
+    networks:
+      - agentmemory_net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    mem_limit: 2560m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  mcp_server:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    container_name: agentmemory-mcp
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      AGENTMEMORY_API_URL: http://backend:8000
+      AGENTMEMORY_API_PREFIX: /api/v1
+      AGENTMEMORY_MCP_TRANSPORT: streamable-http
+      AGENTMEMORY_MCP_HOST: 0.0.0.0
+      AGENTMEMORY_MCP_PORT: 8765
+      AGENTMEMORY_MCP_PATH: /mcp
+      AGENTMEMORY_MCP_REQUIRE_AUTH: "true"
+      AGENTMEMORY_MCP_ALLOW_ENV_TOKEN_FALLBACK: "false"
+      AGENTMEMORY_MCP_DNS_REBINDING_PROTECTION: ${AGENTMEMORY_MCP_DNS_REBINDING_PROTECTION:-true}
+      AGENTMEMORY_MCP_ALLOWED_HOSTS: ${AGENTMEMORY_MCP_ALLOWED_HOSTS:-localhost:*,127.0.0.1:*,mcp_server:*,*.sslip.io}
+      AGENTMEMORY_MCP_ALLOWED_ORIGINS: ${AGENTMEMORY_MCP_ALLOWED_ORIGINS:-}
+      AGENTMEMORY_DEFAULT_PROJECT: ${AGENTMEMORY_DEFAULT_PROJECT:-}
+      AGENTMEMORY_TIMEOUT: ${AGENTMEMORY_TIMEOUT:-20}
+      AGENTMEMORY_LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    networks:
+      - agentmemory_net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8765/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: agentmemory-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - agentmemory_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: agentmemory-caddy
+    restart: unless-stopped
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+      mcp_server:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - agentmemory_net
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+networks:
+  agentmemory_net:
+    driver: bridge
+
+volumes:
+  pgdata:
+  mongodata:
+  hf_cache:
+  caddy_data:
+  caddy_config:
