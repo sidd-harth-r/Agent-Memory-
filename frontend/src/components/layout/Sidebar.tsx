@@ -60,7 +60,7 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: { co
                       {!narrow && (
                         <span
                           aria-hidden
-                          className={cx("absolute left-[4px] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-[3px] transition-colors", isActive ? "border-line-cobalt bg-porcelain" : "border-transparent bg-transparent group-hover:border-enamel-500 group-hover:bg-enamel-850")}
+                          className={cx("absolute left-[4px] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-[3px] transition-all duration-200", isActive ? "scale-110 border-line-cobalt bg-porcelain" : "scale-90 border-transparent bg-transparent group-hover:scale-100 group-hover:border-enamel-500 group-hover:bg-enamel-850")}
                         />
                       )}
                       <item.icon className={cx('h-[18px] w-[18px] shrink-0', isActive ? 'text-link' : 'text-ink-3 group-hover:text-ink-2')} aria-hidden />

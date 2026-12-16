@@ -1,6 +1,7 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { ChartSkeleton } from '../common/Layout';
 import { Outlet, useLocation } from 'react-router-dom';
+import { NAV } from './nav';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { CommandPalette } from './CommandPalette';
@@ -16,6 +17,23 @@ export function AppShell() {
   });
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
+  const currIndex = NAV.findIndex((n) => pathname.startsWith(n.to));
+  const lastNavRef = useRef<{ path: string; index: number; anim: string }>({
+    path: pathname,
+    index: currIndex,
+    anim: 'animate-page-enter',
+  });
+
+  if (lastNavRef.current.path !== pathname) {
+    const prevIdx = lastNavRef.current.index;
+    const anim =
+      currIndex >= 0 && prevIdx >= 0 && currIndex !== prevIdx
+        ? currIndex > prevIdx
+          ? 'animate-page-enter-down'
+          : 'animate-page-enter-up'
+        : 'animate-page-enter';
+    lastNavRef.current = { path: pathname, index: currIndex, anim };
+  }
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -41,7 +59,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMobileOpen(true)} />
         <main id="main" className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div key={pathname} className="animate-page-enter">
+          <div key={pathname} className={lastNavRef.current.anim}>
             <Suspense fallback={<ChartSkeleton height={420} />}>
               <Outlet />
             </Suspense>
