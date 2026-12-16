@@ -34,7 +34,8 @@ upsert_env() {
             $1 == k { print k, v; next }
             { print }
         ' "$ENV_FILE" > "$tmp"
-        mv "$tmp" "$ENV_FILE"
+        cat "$tmp" > "$ENV_FILE"
+        rm -f "$tmp"
     else
         printf '\n%s=%s\n' "$key" "$val" >> "$ENV_FILE"
     fi

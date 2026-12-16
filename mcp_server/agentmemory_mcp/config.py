@@ -33,6 +33,10 @@ class MCPSettings(BaseSettings):
         default="",
         description="Optional default project UUID or exact name when project_id is omitted",
     )
+    require_project_id: bool = Field(
+        default=True,
+        description="Require project_id (or default_project) on retrieval/search tools instead of searching across all projects",
+    )
     api_prefix: str = Field(
         default="/api/v1",
         description="API route prefix on the backend",

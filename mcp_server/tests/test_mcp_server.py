@@ -283,6 +283,38 @@ class TestGetRelevantContext:
             result = await get_relevant_context(query="test query", project_id="NonExistent")
             assert "error" in result
 
+    @pytest.mark.asyncio
+    async def test_missing_project_id_prompts_when_required(self, monkeypatch):
+        from agentmemory_mcp import server as srv
+
+        monkeypatch.setattr(srv.settings, "default_project", "")
+        monkeypatch.setattr(srv.settings, "require_project_id", True)
+        with patch.object(
+            MemoryBackendClient,
+            "list_projects",
+            new_callable=AsyncMock,
+            return_value=[{"id": "11111111-1111-1111-1111-111111111111", "name": "My App"}],
+        ):
+            result = await get_relevant_context(query="architecture decisions")
+        assert result["result_count"] == 0
+        assert "project_id is required" in result["error"]
+        assert "AGENTS.md" in result["error"]
+        assert "My App" in result["error"]
+
+    @pytest.mark.asyncio
+    async def test_missing_project_id_allows_global_search_when_disabled(self, monkeypatch):
+        from agentmemory_mcp import server as srv
+
+        monkeypatch.setattr(srv.settings, "default_project", "")
+        monkeypatch.setattr(srv.settings, "require_project_id", False)
+        with (
+            patch.object(MemoryBackendClient, "search_memories", new_callable=AsyncMock, return_value=SAMPLE_SEARCH_RESPONSE) as mock,
+            patch.object(MemoryBackendClient, "get_memories_batch", new_callable=AsyncMock, return_value=SAMPLE_MEMORY_DETAILS),
+        ):
+            result = await get_relevant_context(query="architecture decisions")
+        assert result["result_count"] == 2
+        assert mock.call_args[1]["project_id"] is None
+
 
 class TestSearchMemories:
     @pytest.fixture(autouse=True)

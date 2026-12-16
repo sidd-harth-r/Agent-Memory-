@@ -135,6 +135,25 @@ def _invalidate_project_cache() -> None:
     _project_caches.clear()
 
 
+async def _missing_project_message() -> str:
+    """Return an actionable message prompting the agent to ask the user for project_id."""
+    available_str = ""
+    try:
+        projects = await backend.list_projects()
+        names = sorted(p["name"] for p in projects if p.get("name"))
+        if names:
+            available_str = f" Available projects: {', '.join(names)}."
+        else:
+            available_str = " No projects found for this account yet — create one in the AgentMemory Web UI first."
+    except BackendError:
+        pass
+    return (
+        "project_id is required (AGENTMEMORY_DEFAULT_PROJECT is not set). "
+        "Ask the user which AgentMemory project this workspace belongs to (and recommend adding it to AGENTS.md), "
+        f"then retry with project_id.{available_str}"
+    )
+
+
 # ── Formatting & shared execution helpers ───────────────────────────────────
 
 def _truncate_content(text: str, limit: int) -> tuple[str, bool]:
@@ -221,6 +240,8 @@ async def _execute_search(
             resolved_pid = await _resolve_project_id(target_project)
         except ValueError as exc:
             return {"error": str(exc), "memories": [], "result_count": 0}
+    elif settings.require_project_id:
+        return {"error": await _missing_project_message(), "memories": [], "result_count": 0}
 
     bounded_k = max(1, min(20, top_k))
 
@@ -367,7 +388,7 @@ async def propose_memory(
     if not target_project:
         return {
             "status": "error",
-            "reason": "project_id is required to store a project memory (pass a project UUID or exact project name).",
+            "reason": await _missing_project_message(),
         }
 
     try:
