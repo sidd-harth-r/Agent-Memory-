@@ -4,7 +4,7 @@ import { EmptyState } from './components/common/Layout';
 import { Button } from './components/common/Button';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useApp } from './context/AppContext';
-import { PageSkeleton } from './components/common/Layout';
+import { ChartSkeleton } from './components/common/Layout';
 
 const CoverPage = lazy(() => import('./pages/CoverPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
@@ -38,7 +38,7 @@ function NotFound() {
 function RequireAuth({ children }: { children: ReactNode }) {
   const { authStatus } = useApp();
   const location = useLocation();
-  if (authStatus === 'loading') return <div className="p-8"><PageSkeleton /></div>;
+  if (authStatus === 'loading') return <div className="p-8"><ChartSkeleton height={300} /></div>;
   if (authStatus === 'anonymous') return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   return <>{children}</>;
 }
