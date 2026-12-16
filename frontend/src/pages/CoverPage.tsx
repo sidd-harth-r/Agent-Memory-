@@ -31,7 +31,7 @@ function useDrawOnView<T extends HTMLElement>() {
           io.disconnect();
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0.16, rootMargin: '0px 0px -6% 0px' },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -231,7 +231,7 @@ function Timetable() {
         })}
         {stops.length === 0 && <li className="font-mono text-sm text-ink-3">Loading timetable…</li>}
       </ol>
-      <p className="mt-4 text-xs text-ink-3">Times and IDs come from the AgentMemory database (seeded demonstration records).</p>
+      <p className="mt-4 text-xs text-ink-3">Times and IDs come from the live AgentMemory database.</p>
     </aside>
   );
 }
@@ -251,9 +251,9 @@ function LineRow({ row }: { row: (typeof LINE_ROWS)[number] }) {
   return (
     <div ref={ref} className="grid grid-cols-1 gap-6 border-t border-enamel-600 py-10 lg:grid-cols-[340px_1fr] lg:gap-12">
       <div>
-        <h3 className="text-[22px] font-bold leading-tight tracking-[-0.01em]">{row.headline}</h3>
-        <p className="mt-2 max-w-[48ch] text-sm leading-relaxed text-ink-2">{row.body}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
+        <h3 className="cv-reveal text-[22px] font-bold leading-tight tracking-[-0.01em]">{row.headline}</h3>
+        <p className="cv-reveal mt-2 max-w-[48ch] text-sm leading-relaxed text-ink-2" style={{ ['--d' as string]: 70 }}>{row.body}</p>
+        <div className="cv-reveal mt-3 flex flex-wrap items-center gap-3" style={{ ['--d' as string]: 130 }}>
           <RouteChip line={row.line} />
           <Link to={row.to} className="inline-flex items-center gap-1 text-sm font-semibold text-link hover:underline">
             {row.cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
@@ -302,11 +302,11 @@ function RankingCompare() {
   return (
     <section ref={ref} className="grid grid-cols-1 gap-10 border-t border-enamel-600 py-16 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-16">
       <div className="min-w-0">
-        <h2 className="text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em]">Ranking that knows what is still true.</h2>
-        <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-2">
+        <h2 className="cv-reveal text-[clamp(28px,3.4vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em]">Ranking that knows what is still true.</h2>
+        <p className="cv-reveal mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-2" style={{ ['--d' as string]: 80 }}>
           A vector store returns whatever sounds closest. AgentMemory scores five normalised factors and drops memories that were superseded, consolidated or have decayed.
         </p>
-        <p className="mt-6 min-w-0 font-mono text-[15px] leading-8 text-porcelain">
+        <p className="cv-reveal mt-6 min-w-0 font-mono text-[15px] leading-8 text-porcelain" style={{ ['--d' as string]: 150 }}>
           FinalScore ={' '}
           {FACTORS.map((f, i) => (
             <span key={f}>
@@ -331,7 +331,7 @@ function RankingCompare() {
         </svg>
       </div>
 
-      <div className="min-w-0 rounded-lg border border-enamel-600 bg-enamel-850">
+      <div className="cv-card min-w-0 rounded-lg border border-enamel-600 bg-enamel-850" style={{ ['--c' as string]: 2 }}>
         <p className="border-b border-enamel-600 px-5 py-3 text-sm">
           <span className="text-ink-3">{frontend ? 'Frontend Agent asks ' : 'You ask '}</span>“{PIPELINE_QUERY}”
         </p>
@@ -376,15 +376,49 @@ const TERMINALS = [
   { name: 'pgvector', role: 'Embeddings and HNSW similarity search', state: 'live' },
   { name: 'MongoDB', role: 'Memory events and retrieval traces', state: 'live' },
   { name: 'FastAPI · REST', role: '/api/v1/memories and friends', state: 'live' },
-  { name: 'MCP server', role: 'memory_store, memory_search and 5 more tools', state: 'Milestone 5' },
+  { name: 'MCP server', role: 'get_relevant_context, search_memories, propose_memory · Streamable HTTP & STDIO', state: 'live' },
 ];
+
+function TerminalsSection() {
+  const ref = useDrawOnView<HTMLElement>();
+  return (
+    <section ref={ref} className="border-t border-enamel-600 py-16">
+      <div className="grid gap-8 lg:grid-cols-[340px_1fr] lg:gap-12">
+        <div>
+          <h2 className="cv-reveal text-[22px] font-bold leading-tight">Terminals</h2>
+          <p className="cv-reveal mt-2 max-w-[44ch] text-sm leading-relaxed text-ink-2" style={{ ['--d' as string]: 80 }}>
+            The backend and agent endpoints these lines connect to. All five services are live in production.
+          </p>
+        </div>
+        <ul className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {TERMINALS.map((t, i) => (
+            <li
+              key={t.name}
+              style={{ ['--c' as string]: i }}
+              className="cv-card rounded-md border border-enamel-500 bg-enamel-850 px-4 py-3 transition-colors hover:border-line-cobalt/60 hover:bg-enamel-800"
+            >
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="font-bold"><Txt>{t.name}</Txt></span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-2xs text-status-ok">
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-status-ok animate-pulse2" />
+                  {t.state}
+                </span>
+              </span>
+              <span className="mt-0.5 block text-xs text-ink-3">{t.role}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
 function ClosingLine() {
   const ref = useDrawOnView<HTMLDivElement>();
   const n = NAV.length;
   return (
     <section ref={ref} className="border-t border-enamel-600 py-16">
-      <h2 className="text-[clamp(32px,4.6vw,56px)] font-extrabold leading-[1.02] tracking-[-0.025em]">
+      <h2 className="cv-reveal text-[clamp(32px,4.6vw,56px)] font-extrabold leading-[1.02] tracking-[-0.025em]">
         Nine stations.
         <br />
         <span className="text-ink-2">One line through the Observatory.</span>
@@ -502,33 +536,13 @@ export default function CoverPage() {
 
         <RankingCompare />
 
-        <section className="border-t border-enamel-600 py-16">
-          <div className="grid gap-8 lg:grid-cols-[340px_1fr] lg:gap-12">
-            <div>
-              <h2 className="text-[22px] font-bold leading-tight">Terminals</h2>
-              <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-ink-2">
-                The backend these lines end in, from the PRD. Four are running; the MCP server arrives in Milestone 5.
-              </p>
-            </div>
-            <ul className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {TERMINALS.map((t) => (
-                <li key={t.name} className={cx('rounded-md border bg-enamel-850 px-4 py-3', t.state === 'live' ? 'border-enamel-500' : 'border-dashed border-enamel-500')}>
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="font-bold"><Txt>{t.name}</Txt></span>
-                    <span className={cx('font-mono text-2xs', t.state === 'live' ? 'text-status-ok' : 'text-ink-3')}>{t.state}</span>
-                  </span>
-                  <span className="mt-0.5 block text-xs text-ink-3">{t.role}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <TerminalsSection />
 
         <ClosingLine />
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-enamel-600 py-8 text-xs text-ink-3">
           <span><Txt>{'AgentMemory · Memory Observatory'}</Txt></span>
-          <span>Data comes from the AgentMemory API; the scenario was seeded through the real Memory Engine.</span>
+          <span>Persistent, access-controlled project memory for AI agents.</span>
         </footer>
       </div>
     </div>

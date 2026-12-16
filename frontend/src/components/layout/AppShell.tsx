@@ -41,9 +41,11 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMobileOpen(true)} />
         <main id="main" className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Suspense fallback={<ChartSkeleton height={420} />}>
-            <Outlet />
-          </Suspense>
+          <div key={pathname} className="animate-page-enter">
+            <Suspense fallback={<ChartSkeleton height={420} />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
       </div>
       <CommandPalette />

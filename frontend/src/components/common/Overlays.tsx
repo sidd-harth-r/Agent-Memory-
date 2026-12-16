@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -13,6 +13,18 @@ function useEscape(onClose: () => void) {
   }, [onClose]);
 }
 
+function useExitClose(onClose: () => void, delayMs = 150) {
+  const [closing, setClosing] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => { if (timerRef.current) window.clearTimeout(timerRef.current); }, []);
+  const requestClose = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    timerRef.current = window.setTimeout(onClose, delayMs);
+  }, [closing, delayMs, onClose]);
+  return { closing, requestClose };
+}
+
 function useAutoFocus<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
@@ -25,10 +37,17 @@ function useAutoFocus<T extends HTMLElement>() {
 }
 
 export function Modal({ title, description, children, footer, onClose, size = 'md' }: { title: string; description?: string; children: ReactNode; footer?: ReactNode; onClose: () => void; size?: 'sm' | 'md' | 'lg' }) {
-  useEscape(onClose);
+  const { closing, requestClose } = useExitClose(onClose, 150);
+  useEscape(requestClose);
   const ref = useAutoFocus<HTMLDivElement>();
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#030614]/70 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className={cx(
+        'fixed inset-0 z-50 flex items-end justify-center bg-[#030614]/70 p-0 backdrop-blur-[2px] sm:items-center sm:p-4',
+        closing ? 'animate-backdrop-out' : 'animate-backdrop-in',
+      )}
+      onMouseDown={(e) => e.target === e.currentTarget && requestClose()}
+    >
       <div
         ref={ref}
         role="dialog"
@@ -36,7 +55,8 @@ export function Modal({ title, description, children, footer, onClose, size = 'm
         aria-label={title}
         tabIndex={-1}
         className={cx(
-          'flex max-h-[92vh] w-full animate-fade-in flex-col rounded-t-xl border border-enamel-500 bg-enamel-800 shadow-pop sm:rounded-xl',
+          'flex max-h-[92vh] w-full flex-col rounded-t-xl border border-enamel-500 bg-enamel-800 shadow-pop sm:rounded-xl',
+          closing ? 'animate-modal-out' : 'animate-modal-in',
           size === 'sm' ? 'sm:max-w-md' : size === 'md' ? 'sm:max-w-xl' : 'sm:max-w-3xl',
         )}
       >
@@ -45,7 +65,7 @@ export function Modal({ title, description, children, footer, onClose, size = 'm
             <h2 className="text-md font-bold">{title}</h2>
             {description && <p className="mt-1 text-sm text-ink-2">{description}</p>}
           </div>
-          <button data-close type="button" onClick={onClose} className="rounded p-1 text-ink-3 hover:bg-enamel-700 hover:text-porcelain" aria-label="Close dialog">
+          <button data-close type="button" onClick={requestClose} className="rounded p-1 text-ink-3 transition-colors hover:bg-enamel-700 hover:text-porcelain" aria-label="Close dialog">
             <X className="h-4 w-4" />
           </button>
         </header>
@@ -97,11 +117,28 @@ export function ConfirmDialog({
 }
 
 export function Drawer({ title, subtitle, children, onClose, actions, width = 'max-w-2xl' }: { title: ReactNode; subtitle?: ReactNode; children: ReactNode; onClose: () => void; actions?: ReactNode; width?: string }) {
-  useEscape(onClose);
+  const { closing, requestClose } = useExitClose(onClose, 170);
+  useEscape(requestClose);
   const ref = useAutoFocus<HTMLDivElement>();
   return createPortal(
-    <div className="fixed inset-0 z-40 flex justify-end bg-[#030614]/55" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <aside ref={ref} tabIndex={-1} role="dialog" aria-modal="true" className={cx('flex h-full w-full animate-slide-in flex-col border-l border-enamel-500 bg-enamel-850 shadow-pop', width)}>
+    <div
+      className={cx(
+        'fixed inset-0 z-40 flex justify-end bg-[#030614]/55 backdrop-blur-[1px]',
+        closing ? 'animate-backdrop-out' : 'animate-backdrop-in',
+      )}
+      onMouseDown={(e) => e.target === e.currentTarget && requestClose()}
+    >
+      <aside
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        className={cx(
+          'flex h-full w-full flex-col border-l border-enamel-500 bg-enamel-850 shadow-pop',
+          closing ? 'animate-drawer-out' : 'animate-drawer-in',
+          width,
+        )}
+      >
         <header className="flex items-start justify-between gap-3 border-b border-enamel-600 px-5 py-4">
           <div className="min-w-0">
             <div className="text-md font-bold leading-snug">{title}</div>
@@ -109,7 +146,7 @@ export function Drawer({ title, subtitle, children, onClose, actions, width = 'm
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {actions}
-            <button data-close type="button" onClick={onClose} className="rounded p-1.5 text-ink-3 hover:bg-enamel-700 hover:text-porcelain" aria-label="Close panel">
+            <button data-close type="button" onClick={requestClose} className="rounded p-1.5 text-ink-3 transition-colors hover:bg-enamel-700 hover:text-porcelain" aria-label="Close panel">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -129,7 +166,7 @@ export function Toaster() {
         const Icon = t.tone === 'success' ? CheckCircle2 : t.tone === 'error' ? XCircle : Info;
         const color = t.tone === 'success' ? 'text-status-ok' : t.tone === 'error' ? 'text-status-crit' : 'text-link';
         return (
-          <div key={t.id} className="pointer-events-auto flex animate-fade-in gap-3 rounded-lg border border-enamel-500 bg-enamel-750 p-3 shadow-pop">
+          <div key={t.id} className="pointer-events-auto flex animate-toast-in gap-3 rounded-lg border border-enamel-500 bg-enamel-750 p-3 shadow-pop">
             <Icon className={cx('mt-0.5 h-4 w-4 shrink-0', color)} aria-hidden />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{t.title}</p>

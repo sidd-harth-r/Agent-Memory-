@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Bot, CornerDownLeft, Database, FolderKanban, Search } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useDirectory } from '../../hooks/useDirectory';
 import { cx } from '../../utils/format';
 import { NAV } from './nav';
@@ -57,7 +58,9 @@ export function CommandPalette() {
     return out;
   }, [q, dir]);
 
-  if (!commandOpen) return null;
+  const { rendered, leaving } = useAnimatedPresence(commandOpen, 150);
+
+  if (!rendered) return null;
 
   const choose = (i: Item) => {
     setCommandOpen(false);
@@ -65,8 +68,22 @@ export function CommandPalette() {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-[#030614]/70 p-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && setCommandOpen(false)}>
-      <div role="dialog" aria-modal="true" aria-label="Command search" className="w-full max-w-xl animate-fade-in overflow-hidden rounded-xl border border-enamel-500 bg-enamel-800 shadow-pop">
+    <div
+      className={cx(
+        'fixed inset-0 z-50 flex items-start justify-center bg-[#030614]/70 p-4 pt-[12vh] backdrop-blur-[2px]',
+        leaving ? 'animate-backdrop-out' : 'animate-backdrop-in',
+      )}
+      onMouseDown={(e) => e.target === e.currentTarget && setCommandOpen(false)}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command search"
+        className={cx(
+          'w-full max-w-xl overflow-hidden rounded-xl border border-enamel-500 bg-enamel-800 shadow-pop',
+          leaving ? 'animate-modal-out' : 'animate-modal-in',
+        )}
+      >
         <div className="flex items-center gap-3 border-b border-enamel-600 px-4">
           <Search className="h-4 w-4 text-ink-3" aria-hidden />
           <input

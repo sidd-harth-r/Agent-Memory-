@@ -71,7 +71,8 @@ export function Avatar({ initials, size = 'md' }: { initials: string; size?: 'sm
   );
 }
 
-export function DemoBadge({ className: _className }: { className?: string }) {
+export function DemoBadge({ className }: { className?: string }) {
+  void className;
   return null;
 }
 
@@ -90,7 +91,7 @@ export function ScoreBar({ value, color = '#3B7FF0', className, showValue = true
 export function ConnectionStatus({ s }: { s: 'connected' | 'idle' | 'disconnected' }) {
   const label = s === 'connected' ? 'Active' : s === 'idle' ? 'Idle' : 'Offline';
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-ink-2" title="Status recorded on the agent. Live MCP connection tracking arrives in Milestone 5.">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-ink-2" title="Recorded status of this registered agent.">
       <span aria-hidden className={cx('h-2 w-2 rounded-full', s === 'connected' ? 'bg-ink-2' : s === 'idle' ? 'border-2 border-ink-3' : 'border-2 border-dashed border-ink-3')} />
       {label}
     </span>

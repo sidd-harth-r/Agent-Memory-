@@ -114,6 +114,48 @@
   transition-delay: calc(300ms + var(--s, 0) * 120ms);
 }
 
+/* Scroll-driven reveal for section copy, cards, and closing transit bar */
+.cv-armed .cv-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.cv-armed.is-in .cv-reveal {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+
+.cv-armed .cv-card {
+  opacity: 0;
+  transform: translateY(12px) scale(0.985);
+}
+.cv-armed.is-in .cv-card {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1), transform 0.52s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease;
+  transition-delay: calc(var(--c, 0) * 55ms);
+}
+
+.cv-armed .cv-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.cv-armed.is-in .cv-bar {
+  transform: scaleX(1);
+  transition: transform 0.85s cubic-bezier(0.65, 0, 0.35, 1) 120ms;
+}
+.cv-armed .cv-dot {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.cv-armed.is-in .cv-dot {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.3s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(220ms + var(--s, 0) * 65ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cv-rise, .tt-dot, .tt-seg, .tt-time, .tt-strike, .tt-dot.tt-next {
     animation: cv-fade-only 0.01ms both !important;
@@ -124,7 +166,14 @@
   }
   .tt-dot.tt-next { box-shadow: 0 0 0 4px rgba(59, 127, 240, 0.35); }
   .cv-armed .cv-route { stroke-dashoffset: 0; }
-  .cv-armed .cv-stop { opacity: 1; transform: none; }
+  .cv-armed .cv-stop,
+  .cv-armed .cv-reveal,
+  .cv-armed .cv-card,
+  .cv-armed .cv-dot,
+  .cv-armed .cv-bar {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes cv-fade-only {
   from { opacity: 0; }

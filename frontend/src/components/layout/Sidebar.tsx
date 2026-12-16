@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { cx } from '../../utils/format';
 import { NAV } from './nav';
 
@@ -22,6 +23,7 @@ export function Logo({ collapsed }: { collapsed?: boolean }) {
 }
 
 export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: { collapsed: boolean; onToggle: () => void; mobileOpen: boolean; onMobileClose: () => void }) {
+  const { rendered: mobileRendered, leaving: mobileLeaving } = useAnimatedPresence(mobileOpen, 170);
   const body = (isMobile: boolean) => {
     const narrow = collapsed && !isMobile;
     return (
@@ -87,12 +89,17 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: { co
 
   return (
     <>
-      <aside className={cx('sticky top-0 hidden h-screen shrink-0 border-r border-enamel-600 bg-enamel-950 transition-[width] duration-200 lg:block', collapsed ? 'w-[64px]' : 'w-[236px]')}>
+      <aside className={cx('sticky top-0 hidden h-screen shrink-0 border-r border-enamel-600 bg-enamel-950 transition-[width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] lg:block', collapsed ? 'w-[64px]' : 'w-[236px]')}>
         {body(false)}
       </aside>
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-[#030614]/60 lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && onMobileClose()}>
-          <aside className="h-full w-[260px] animate-fade-in border-r border-enamel-600 bg-enamel-950">{body(true)}</aside>
+      {mobileRendered && (
+        <div
+          className={cx('fixed inset-0 z-40 bg-[#030614]/60 backdrop-blur-[1px] lg:hidden', mobileLeaving ? 'animate-backdrop-out' : 'animate-backdrop-in')}
+          onMouseDown={(e) => e.target === e.currentTarget && onMobileClose()}
+        >
+          <aside className={cx('h-full w-[260px] border-r border-enamel-600 bg-enamel-950 shadow-pop', mobileLeaving ? 'animate-drawer-left-out' : 'animate-drawer-left-in')}>
+            {body(true)}
+          </aside>
         </div>
       )}
     </>

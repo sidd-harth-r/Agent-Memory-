@@ -53,14 +53,6 @@ export default function OverviewPage() {
         meta={<DemoBadge />}
       />
 
-      <Panel
-        title="Service map"
-        subtitle="Each line is one job of the Memory Engine. Select a station to see what happens there; counts are recorded engine events and traces."
-        flush
-      >
-        {overview.error ? <ErrorState error={overview.error} onRetry={overview.reload} /> : o ? <ServiceMap stats={o.stations} /> : <ChartSkeleton height={340} />}
-      </Panel>
-
       <section aria-label="Key figures" className="panel grid grid-cols-2 divide-enamel-600 overflow-hidden sm:grid-cols-3 xl:grid-cols-6 [&>*]:border-enamel-600 [&>*]:border-b xl:[&>*]:border-b-0 [&>*:not(:last-child)]:border-r">
         <Kpi label="Total memories" value={k?.total} note={k ? `+${k.created7d} in the last 7 days` : undefined} to="/memories" />
         <Kpi label="Active memories" value={k?.active} note={k ? `${Math.round((k.active / Math.max(1, k.total)) * 100)}% of stored` : undefined} to="/memories?status=active" />
@@ -249,6 +241,14 @@ export default function OverviewPage() {
           {infra.error ? <ErrorState error={infra.error} onRetry={infra.reload} /> : infra.data ? <SystemHealth items={infra.data} /> : <LoadingRows rows={5} cols={2} />}
         </Panel>
       </div>
+
+      <Panel
+        title="Service map"
+        subtitle="Each line is one job of the Memory Engine. Select a station to see what happens there; counts are recorded engine events and traces."
+        flush
+      >
+        {overview.error ? <ErrorState error={overview.error} onRetry={overview.reload} /> : o ? <ServiceMap stats={o.stations} /> : <ChartSkeleton height={340} />}
+      </Panel>
     </div>
   );
 }

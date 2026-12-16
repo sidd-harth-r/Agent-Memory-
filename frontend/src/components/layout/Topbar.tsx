@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, ChevronDown, FolderKanban, LogOut, Menu, Search, Settings, User } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useDirectory } from '../../hooks/useDirectory';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { useDismiss } from '../../hooks/useDisclosure';
 import { useAsync } from '../../hooks/useAsync';
 import { listNotifications, markNotificationsRead } from '../../services/observabilityService';
@@ -36,6 +37,7 @@ function ProjectSelector() {
 
 function Notifications() {
   const [open, setOpen] = useState(false);
+  const { rendered, leaving } = useAnimatedPresence(open, 120);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss<HTMLDivElement>(open, close);
   const navigate = useNavigate();
@@ -59,8 +61,8 @@ function Notifications() {
         <Bell className="h-[18px] w-[18px]" />
         {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-line-scarlet px-1 font-mono text-[10px] font-semibold text-white">{unread}</span>}
       </button>
-      {open && (
-        <div className="absolute right-0 top-11 z-30 w-[min(92vw,360px)] animate-fade-in rounded-lg border border-enamel-500 bg-enamel-800 shadow-pop">
+      {rendered && (
+        <div className={cx('absolute right-0 top-11 z-30 w-[min(92vw,360px)] origin-top-right rounded-lg border border-enamel-500 bg-enamel-800 shadow-pop', leaving ? 'animate-pop-out' : 'animate-pop-in')}>
           <div className="flex items-center justify-between border-b border-enamel-600 px-4 py-2.5">
             <span className="text-sm font-bold">Notifications</span>
             <button type="button" className="text-xs font-semibold text-link hover:underline disabled:text-ink-3 disabled:no-underline" disabled={!unread} onClick={() => markRead(items.map((n) => n.id))}>
@@ -98,6 +100,7 @@ function Notifications() {
 
 function ProfileMenu() {
   const [open, setOpen] = useState(false);
+  const { rendered, leaving } = useAnimatedPresence(open, 120);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss<HTMLDivElement>(open, close);
   const { user: me, logout } = useApp();
@@ -109,8 +112,8 @@ function ProfileMenu() {
         <Avatar initials={me.initials} />
         <ChevronDown className="hidden h-4 w-4 text-ink-3 sm:block" aria-hidden />
       </button>
-      {open && (
-        <div className="absolute right-0 top-11 z-30 w-64 animate-fade-in rounded-lg border border-enamel-500 bg-enamel-800 py-1 shadow-pop" role="menu">
+      {rendered && (
+        <div className={cx('absolute right-0 top-11 z-30 w-64 origin-top-right rounded-lg border border-enamel-500 bg-enamel-800 py-1 shadow-pop', leaving ? 'animate-pop-out' : 'animate-pop-in')} role="menu">
           <div className="border-b border-enamel-600 px-4 py-3">
             <p className="text-sm font-semibold">{me.name}</p>
             <p className="text-xs text-ink-3">{me.role || me.email}</p>
