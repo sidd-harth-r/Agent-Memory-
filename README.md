@@ -134,6 +134,34 @@ See [docs/architecture.md](./docs/architecture.md) for layer boundaries and requ
       }
       ```
 
+## Developer Onboarding & Team Workflow
+
+The remote MCP server uses **Per-User Token Pass-Through**: it forwards each developer's `Authorization: Bearer am_pat_...` header directly to the FastAPI backend so every user's sessions, personal memories, and project permissions stay strictly isolated.
+
+### 1. Register & Generate Your Auth Token (`am_pat_...`)
+1. Open the deployed Web UI (e.g. `https://agentmemory-hub.duckdns.org`) and **Register** an account (or sign in).
+2. Go to **Settings → MCP integration → Personal Access Tokens**.
+3. Enter a device label (e.g. `Antigravity Laptop`) and click **Generate token**.
+4. Copy the `am_pat_...` token immediately (shown once; valid for 90 days by default; revocable anytime from the same list).
+5. Paste it into `~/.gemini/config/mcp_config.json` with the **`Bearer `** prefix:
+   ```json
+   "Authorization": "Bearer am_pat_YOUR_COPIED_TOKEN"
+   ```
+   Then click **Refresh** in Antigravity's **MCP Servers** panel.
+
+### 2. Create a Project & Invite Teammates
+1. In the Web UI, go to **Projects → New Project** and create a project (e.g. `My App`).
+2. To share memories with teammates on the same codebase:
+   - Each teammate registers their own account on the Web UI and generates **their own** `am_pat_...` token.
+   - The project owner opens the project in **Projects** and adds teammates by email as **Member** (read + write shared memories), **Maintainer** (also manage/edit/delete), or **Viewer** (read-only).
+   - Non-members cannot see or query the project (`not found`).
+
+### 3. Connect Any Repository (`AGENTS.md`)
+To let your IDE agent automatically read and store knowledge for a specific project, add an `AGENTS.md` file in that repository's root (see [`AGENTS.md`](./AGENTS.md) in this repo as a template) instructing the agent to:
+- Always pass `project_id="<Exact Project Name>"` (or its UUID) to `get_relevant_context`, `search_memories`, and `propose_memory`.
+- Call `get_relevant_context` / `search_memories` before implementing or debugging features.
+- Call `propose_memory` after meaningful decisions, configs, or bug fixes (the backend automatically deduplicates, resolves supersession, and rejects secrets).
+
 ## Project Status (Milestones 1–4 Complete)
 
 - **Milestone 1:** Repository audit, schema design, SQLAlchemy models, Alembic baseline migration (11 tests passing).
