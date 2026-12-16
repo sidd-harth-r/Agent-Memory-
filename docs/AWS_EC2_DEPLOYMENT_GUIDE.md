@@ -131,16 +131,19 @@ echo "Suggested JWT_SECRET:        $(openssl rand -hex 32)"
 
 nano .env
 ```
-Set these values in `.env` (replace `<EC2_PUBLIC_IP>` with your actual EC2 Public IP, e.g. `13.232.100.50`):
+Set these values in `.env` (for permanent DuckDNS URL `agentmemory-hub.duckdns.org`, or leave `DUCKDNS_TOKEN=` empty to use `<EC2_PUBLIC_IP>.sslip.io`):
 ```env
-DOMAIN=<EC2_PUBLIC_IP>.sslip.io
+DOMAIN=agentmemory-hub.duckdns.org
+DUCKDNS_SUBDOMAIN=agentmemory-hub
+DUCKDNS_TOKEN=<your_duckdns_token>
+AUTO_SYNC_SSLIP=true
 APP_ENV=production
 POSTGRES_PASSWORD=<generated_password>
 JWT_SECRET=<generated_64_char_hex>
-CORS_ORIGINS=https://<EC2_PUBLIC_IP>.sslip.io
+CORS_ORIGINS=https://agentmemory-hub.duckdns.org
 CORS_ORIGIN_REGEX=
-MCP_PUBLIC_URL=https://<EC2_PUBLIC_IP>.sslip.io/mcp
-AGENTMEMORY_MCP_ALLOWED_HOSTS=localhost:*,127.0.0.1:*,mcp_server:*,<EC2_PUBLIC_IP>.sslip.io,*.sslip.io
+MCP_PUBLIC_URL=https://agentmemory-hub.duckdns.org/mcp
+AGENTMEMORY_MCP_ALLOWED_HOSTS=localhost:*,127.0.0.1:*,mcp_server:*,agentmemory-hub.duckdns.org,*.duckdns.org,*.sslip.io
 ```
 
 ### C.3 Build and Start Containers
@@ -164,6 +167,17 @@ If you want the sample project and seed memories:
 ```bash
 docker compose exec backend python -m app.seed.run
 ```
+
+### C.5 Automatic IP Sync on EC2 Start/Reboot (DuckDNS + `sslip.io`)
+Install the `systemd` boot service so every time you start the EC2 instance, Ubuntu automatically detects the new Public IPv4, updates DuckDNS (`agentmemory-hub.duckdns.org`) or `.env`, and starts all containers:
+**[Ubuntu EC2]**:
+```bash
+cd /opt/agentmemory
+sudo bash scripts/install-ec2-boot-sync.sh
+sudo systemctl start agentmemory-sync-ip.service
+sudo systemctl status agentmemory-sync-ip.service --no-pager
+```
+- **Verify**: `journalctl -u agentmemory-sync-ip.service --no-pager` shows `[agentmemory-sync] DuckDNS updated: agentmemory-hub.duckdns.org -> <EC2_PUBLIC_IP>` (or `Using sslip.io domain` if `DUCKDNS_TOKEN` is empty).
 
 ---
 
@@ -240,7 +254,7 @@ When you are not using AgentMemory:
 3. **Important Cost Facts**:
    - Stopping EC2 stops **compute charges** (`t3.large` ~$0.067/hr), **but**:
    - **50 GB EBS gp3** continues charging (~`$4.00/month`).
-   - **Public IPv4**: If you stop and start EC2 without an Elastic IP, AWS assigns a **new Public IPv4** on start! Update `DOMAIN`, `CORS_ORIGINS`, `MCP_PUBLIC_URL`, `AGENTMEMORY_MCP_ALLOWED_HOSTS` in `.env`, run `docker compose up -d`, and update your `mcp_config.json` URL.
+   - **Public IPv4**: If you stop and start EC2 without an Elastic IP, AWS assigns a **new Public IPv4** on start. With **DuckDNS + `agentmemory-sync-ip.service`** (Part C.5) enabled, the EC2 server updates DuckDNS and restarts all containers automatically on boot — so your Web UI (`https://agentmemory-hub.duckdns.org`) and Antigravity `mcp_config.json` (`https://agentmemory-hub.duckdns.org/mcp`) never need editing. (If using `sslip.io` without DuckDNS, update `serverUrl` in `mcp_config.json` to the new `<NEW_IP>.sslip.io/mcp`.)
    - **Terminating**: When completely done with the project, **Terminate** the instance and verify under **EC2 → Volumes** and **Snapshots** that no unattached EBS volumes remain.
 
 ### G.2 Updating & Rebuilding
