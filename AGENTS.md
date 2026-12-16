@@ -35,6 +35,7 @@ AgentMemory is the persistent, access-controlled project memory system backed by
   - Important constraints (e.g., backward compatibility, security rules)
   - Meaningful completed milestones or unresolved blockers
 - **Submit candidate memories with `propose_memory`**:
+  - **Auto-backfill missing durable facts**: whenever you answer a project-specific question or verify architectural/configuration details in the codebase that were not yet returned by `get_relevant_context` / `search_memories`, automatically submit those verified durable facts with `propose_memory` so future sessions can retrieve them directly.
   - Write a concise `title` (6–200 chars) and factual `content` (20–8000 chars) with `evidence_summary` and relevant `tags`.
   - When replacing an older decision whose code you retrieved (e.g., `M-0042`), pass `supersedes="M-0042"` so the backend reconciles/supersedes the old memory instead of leaving contradictory active memories.
   - **Report honestly**: only state that a memory was saved if `propose_memory` confirms `"persisted": true` (e.g., `stored`, `merged`, `superseded`, or `held_for_review`). Never claim storage succeeded if it returned `rejected` or `error`.
