@@ -70,12 +70,6 @@ export function Sidebar({ collapsed, onToggle, mobileOpen, onMobileClose }: { co
             ))}
           </ul>
         </nav>
-        {!narrow && (
-          <div className="mx-3 mb-3 rounded-md border border-dashed border-[#F0B43C]/45 p-3 text-xs text-ink-2">
-            <p className="font-semibold text-[#F5CD72]">Live API · seeded demo records</p>
-            <p className="mt-1 leading-relaxed">Data comes from the FastAPI backend. The scenario was loaded by the seed script through the real Memory Engine; anything you add is persisted.</p>
-          </div>
-        )}
         {!isMobile && (
           <button
             type="button"

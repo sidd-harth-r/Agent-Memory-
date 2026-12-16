@@ -71,15 +71,8 @@ export function Avatar({ initials, size = 'md' }: { initials: string; size?: 'sm
   );
 }
 
-export function DemoBadge({ className }: { className?: string }) {
-  return (
-    <span
-      className={cx('inline-flex items-center gap-1.5 rounded-[3px] border border-dashed border-[#F0B43C]/70 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#F5CD72] whitespace-nowrap', className)}
-      title="Live data from the AgentMemory API. Records created by the seed script are demonstration records; anything you create is persisted for real."
-    >
-      Seeded demo data
-    </span>
-  );
+export function DemoBadge({ className: _className }: { className?: string }) {
+  return null;
 }
 
 export function ScoreBar({ value, color = '#3B7FF0', className, showValue = true, width = 'w-16' }: { value: number; color?: string; className?: string; showValue?: boolean; width?: string }) {
