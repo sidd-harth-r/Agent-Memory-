@@ -99,6 +99,41 @@ See [docs/architecture.md](./docs/architecture.md) for layer boundaries and requ
 
    > **Note:** Replace `<EC2_PUBLIC_IP>.sslip.io` with your EC2 `DOMAIN` from `.env` (or your custom domain). Full local setup is in [`docs/ide-mcp-integration.md`](./docs/ide-mcp-integration.md), cloud setup is in [`docs/AWS_EC2_DEPLOYMENT_GUIDE.md`](./docs/AWS_EC2_DEPLOYMENT_GUIDE.md), and agent usage rules are in [`AGENTS.md`](./AGENTS.md).
 
+   ### Option C: Permanent Free URL on AWS EC2 via DuckDNS (Recommended)
+
+   If you stop and start your EC2 instance without an Elastic IP, AWS assigns a new Public IPv4 on each start. Using [DuckDNS](https://www.duckdns.org) with the included boot-sync service keeps your Web UI and MCP endpoint permanent:
+
+   1. **Claim a free subdomain** at `https://www.duckdns.org` (e.g. `agentmemory-hub.duckdns.org`) and copy your **DuckDNS token**.
+   2. **Configure `/opt/agentmemory/.env` on EC2**:
+      ```env
+      DOMAIN=agentmemory-hub.duckdns.org
+      DUCKDNS_SUBDOMAIN=agentmemory-hub
+      DUCKDNS_TOKEN=<YOUR_DUCKDNS_TOKEN>
+      AUTO_SYNC_SSLIP=true
+      CORS_ORIGINS=https://agentmemory-hub.duckdns.org
+      MCP_PUBLIC_URL=https://agentmemory-hub.duckdns.org/mcp
+      AGENTMEMORY_MCP_ALLOWED_HOSTS=localhost:*,127.0.0.1:*,mcp_server:*,agentmemory-hub.duckdns.org,*.duckdns.org,*.sslip.io
+      ```
+   3. **Enable the boot-sync service on EC2** (runs [`scripts/ec2-sync-ip.sh`](./scripts/ec2-sync-ip.sh) via `systemd` on every start/reboot to update DuckDNS and run `docker compose up -d`):
+      ```bash
+      cd /opt/agentmemory
+      sudo bash scripts/install-ec2-boot-sync.sh
+      sudo systemctl start agentmemory-sync-ip.service
+      ```
+   4. **Configure `~/.gemini/config/mcp_config.json`** once (the URL will no longer change across EC2 restarts):
+      ```json
+      {
+        "mcpServers": {
+          "agentmemory": {
+            "serverUrl": "https://agentmemory-hub.duckdns.org/mcp",
+            "headers": {
+              "Authorization": "Bearer am_pat_YOUR_COPIED_TOKEN"
+            }
+          }
+        }
+      }
+      ```
+
 ## Project Status (Milestones 1–4 Complete)
 
 - **Milestone 1:** Repository audit, schema design, SQLAlchemy models, Alembic baseline migration (11 tests passing).
