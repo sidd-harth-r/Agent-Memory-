@@ -59,11 +59,11 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMobileOpen(true)} />
         <main id="main" className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div key={pathname} className={lastNavRef.current.anim}>
-            <Suspense fallback={<ChartSkeleton height={420} />}>
+          <Suspense fallback={<div className="animate-fade-in"><ChartSkeleton height={420} /></div>}>
+            <div key={pathname} className={lastNavRef.current.anim}>
               <Outlet />
-            </Suspense>
-          </div>
+            </div>
+          </Suspense>
         </main>
       </div>
       <CommandPalette />
