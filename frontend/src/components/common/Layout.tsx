@@ -88,17 +88,21 @@ export function ErrorState({ error, onRetry }: { error: Error; onRetry?: () => v
   );
 }
 
-export function Skeleton({ className }: { className?: string }) {
-  return <span aria-hidden className={cx('block animate-pulse2 rounded bg-enamel-700', className)} />;
+export function Skeleton({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return <span aria-hidden className={cx('block rounded skeleton-shimmer', className)} style={style} />;
 }
 
 export function LoadingRows({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {
   return (
     <div className="divide-y divide-enamel-600" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex gap-4 px-4 py-3.5">
+        <div key={i} className="flex items-center gap-4 px-4 py-3.5">
           {Array.from({ length: cols }).map((__, j) => (
-            <Skeleton key={j} className={cx('h-3.5', j === 0 ? 'w-1/3' : 'w-1/6')} />
+            <Skeleton
+              key={j}
+              className={cx('h-3.5', j === 0 ? 'w-1/3' : 'w-1/6')}
+              style={{ animationDelay: `${(i * 45 + j * 30) % 300}ms` }}
+            />
           ))}
         </div>
       ))}
@@ -106,12 +110,50 @@ export function LoadingRows({ rows = 6, cols = 5 }: { rows?: number; cols?: numb
   );
 }
 
+const CHART_BAR_HEIGHTS = [34, 58, 44, 72, 61, 86, 52, 68, 92, 64, 48, 76, 84, 56, 70, 42, 66, 50];
+
 export function ChartSkeleton({ height = 220 }: { height?: number }) {
   return (
-    <div className="flex items-end gap-1.5 px-2" style={{ height }} aria-busy="true" aria-label="Loading chart">
-      {Array.from({ length: 18 }).map((_, i) => (
-        <Skeleton key={i} className="flex-1" />
+    <div className="flex items-end gap-1.5 px-2 pb-2" style={{ height }} aria-busy="true" aria-label="Loading chart">
+      {CHART_BAR_HEIGHTS.map((pct, i) => (
+        <Skeleton
+          key={i}
+          className="flex-1 rounded-t"
+          style={{ height: `${pct}%`, animationDelay: `${i * 40}ms` }}
+        />
       ))}
+    </div>
+  );
+}
+
+export function PageSkeleton() {
+  return (
+    <div className="flex animate-fade-in flex-col gap-5" aria-busy="true" aria-label="Loading page">
+      <div className="flex flex-col gap-2.5 pb-2">
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <div className="panel grid grid-cols-2 divide-enamel-600 overflow-hidden sm:grid-cols-4 [&>*:not(:last-child)]:border-r [&>*]:border-enamel-600">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="flex flex-col gap-2 px-4 py-4">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+        ))}
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
+        <div className="panel p-4">
+          <Skeleton className="mb-4 h-4 w-40" />
+          <ChartSkeleton height={220} />
+        </div>
+        <div className="panel overflow-hidden">
+          <div className="border-b border-enamel-600 px-4 py-3">
+            <Skeleton className="h-4 w-36" />
+          </div>
+          <LoadingRows rows={5} cols={3} />
+        </div>
+      </div>
     </div>
   );
 }

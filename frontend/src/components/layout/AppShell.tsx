@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { ChartSkeleton } from '../common/Layout';
+import { PageSkeleton } from '../common/Layout';
 import { Outlet, useLocation } from 'react-router-dom';
 import { NAV } from './nav';
 import { Sidebar } from './Sidebar';
@@ -59,7 +59,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onMenu={() => setMobileOpen(true)} />
         <main id="main" className="mx-auto w-full max-w-[1520px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Suspense fallback={<div className="animate-fade-in"><ChartSkeleton height={420} /></div>}>
+          <Suspense fallback={<PageSkeleton />}>
             <div key={pathname} className={lastNavRef.current.anim}>
               <Outlet />
             </div>
